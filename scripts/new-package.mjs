@@ -57,7 +57,6 @@ manifest.author = author
 manifest.publishedAt = new Date().toISOString()
 if (type === 'enhancement') {
   delete manifest.models
-  delete manifest.config?.find?.(row => row.key === 'baseUrl')
   manifest.config = []
   manifest.hooks = ['onRequest']
   manifest.permissions = { network: [], secrets: [], storage: false }

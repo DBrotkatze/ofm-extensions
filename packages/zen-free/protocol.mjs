@@ -2,7 +2,7 @@ import { officialPrompt, officialTools } from './official-assets.mjs'
 
 export const PACKAGE_ID = 'zen-free'
 export const PROVIDER_ID = 'opencode-zen-free'
-export const VERSION = '0.1.1'
+export const VERSION = '0.1.2'
 export const USER_AGENT = 'opencode/latest/2.2.5/cli'
 export const ENDPOINTS = Object.freeze({
   chat: 'https://opencode.ai/inference/openai/v1/chat/completions',
@@ -207,6 +207,10 @@ export function chatToResponses(chat) {
     for (const call of message.tool_calls ?? []) input.push({ type: 'function_call', call_id: call.id, name: call.function.name, arguments: call.function.arguments ?? '{}' })
   }
   delete body.messages; delete body.stream_options; delete body.max_tokens; delete body.max_completion_tokens
+  if (typeof body.reasoning_effort === 'string' && body.reasoning_effort) {
+    if (!['none', 'off'].includes(body.reasoning_effort)) body.reasoning = { ...(body.reasoning && typeof body.reasoning === 'object' ? body.reasoning : {}), effort: body.reasoning_effort }
+  }
+  delete body.reasoning_effort
   body.input = input
   if (instructions.length) body.instructions = instructions.join('\n\n')
   if (chat.max_completion_tokens ?? chat.max_tokens) body.max_output_tokens = chat.max_completion_tokens ?? chat.max_tokens

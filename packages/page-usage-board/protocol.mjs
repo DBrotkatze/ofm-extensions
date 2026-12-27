@@ -1,6 +1,6 @@
 import { createGuard } from './rpc.mjs'
 export const G = createGuard('USAGE_BOARD')
-export const PACKAGE_ID = 'page-usage-board', VERSION = '0.1.0', PORT = 'usageBoardReadModel'
+export const PACKAGE_ID = 'page-usage-board', VERSION = '0.1.1', PORT = 'usageBoardReadModel'
 export const PAGE = { id: 'usage-board', title: '用量看板', entry: 'page/index.html', rpcMethods: ['board.query'], csp: { connectSrc: ["'none'"], scriptSrc: ["'self'"] } }
 export const MUTATIONS = []
 export function prepareRequest(method, input = {}, context = {}) {

@@ -27,7 +27,18 @@ export async function createPlugin(context) {
   for (const providerId of PROVIDER_IDS) {
     providers[providerId] = Object.freeze({
       describe: () => describe(providerId),
-      'request.prepare': (request, call = {}) => prepareRequest(providerId, request, call),
+      'request.prepare': (request, call = {}) => {
+        const context = { ...call }
+        context.timestampSeconds ??= Math.floor(Date.now() / 1000)
+        if (providerId === 'hub-accio' && context.deviceId === undefined) context.deviceId = `accio${String(request?.requestId ?? Date.now()).replace(/[^A-Za-z0-9]/g, '').slice(0, 24)}`
+        if (providerId === 'hub-accio' && !context.model && safeFallbackModel(request?.modelId ?? request?.input?.model, providerId)) {
+          const bare = String(request?.modelId ?? request?.input?.model).replace(new RegExp(`^${providerId}/`), '')
+          const found = listModels(providerId, {}, { accountRef: request?.accountRef ?? call.accountRef }).find(row => row.id === `${providerId}/${bare}`)
+          if (found?.upstreamId) context.model = { upstreamId: found.upstreamId }
+        }
+        if (providerId === 'hub-astudio' && context.modelEndpoint === undefined) context.modelEndpoint = 'https://maas-api.cn-huabei-1.xf-yun.com/model-gateway/v1'
+        return prepareRequest(providerId, request, context)
+      },
       'models.list': (input = {}, call = {}) => listModels(providerId, input, call),
       'usage.read': (input = {}, call = {}) => {
         const accountRef = scopeFor(providerId, input, call)
@@ -40,6 +51,8 @@ export async function createPlugin(context) {
   }
   return Object.freeze({ providers: Object.freeze(providers) })
 }
+
+const safeFallbackModel = value => typeof value === 'string' && value.length > 0 && value.length < 200
 
 export function createProvidersHubProviderRegistration({ artifactDigest, providerId, ports } = {}) {
   if (typeof artifactDigest !== 'string' || !/^[a-f0-9]{64}$/.test(artifactDigest)) fail('HUB_ARTIFACT_BINDING_REQUIRED')

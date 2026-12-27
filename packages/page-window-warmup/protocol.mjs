@@ -1,6 +1,6 @@
 import { createGuard } from './rpc.mjs'
 export const G = createGuard('WARMUP')
-export const PACKAGE_ID = 'page-window-warmup', VERSION = '0.1.0', PORT = 'warmup'
+export const PACKAGE_ID = 'page-window-warmup', VERSION = '0.1.1', PORT = 'warmup'
 export const PAGE = { id: 'window-warmup', title: '窗口预热', entry: 'page/index.html', rpcMethods: ['tasks.query', 'tasks.save', 'tasks.remove', 'tasks.run'], csp: { connectSrc: ["'none'"], scriptSrc: ["'self'"] } }
 export const MUTATIONS = ['tasks.save', 'tasks.remove', 'tasks.run']
 function triggerOf(value) {

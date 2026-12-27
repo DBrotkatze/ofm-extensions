@@ -1,6 +1,6 @@
 import { createGuard } from './rpc.mjs'
 export const G = createGuard('HARNESSWEIGHT')
-export const PACKAGE_ID = 'page-harnessweight', VERSION = '0.1.0', PORT = 'harnessReadModel'
+export const PACKAGE_ID = 'page-harnessweight', VERSION = '0.1.1', PORT = 'harnessReadModel'
 export const PAGE = { id: 'harnessweight', title: 'HarnessWeight', entry: 'page/index.html', rpcMethods: ['harness.query'], csp: { connectSrc: ["'none'"], scriptSrc: ["'self'"] } }
 export const MUTATIONS = []
 export function prepareRequest(method, input = {}, context = {}) {

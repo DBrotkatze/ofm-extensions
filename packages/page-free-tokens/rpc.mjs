@@ -83,7 +83,7 @@ export function createRpcHost(options, protocol) {
     if (context.signal?.aborted) throw new Error('CANCELLED')
     G.keys(envelope, ['pageId', 'method', 'input'])
     if (!PAGE.rpcMethods.includes(envelope.method)) G.fail('METHOD_DENIED')
-    const plan = prepareRequest(envelope.method, envelope.input ?? {}, context)
+    const plan = prepareRequest(envelope.method, envelope.input === undefined ? {} : envelope.input, context)
     if (typeof port[plan.operation] !== 'function') G.fail('NOT_READY')
     if (pending.size >= 16) G.fail('BUSY')
     const controller = new AbortController()

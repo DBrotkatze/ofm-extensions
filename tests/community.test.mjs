@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import http from 'node:http'
 import vm from 'node:vm'
 import { once } from 'node:events'
 import { createCompanion } from '../companion/server.mjs'
@@ -239,4 +240,85 @@ test('output cleanup preserves text between separate OSC controls and recognizes
  const result=await api.onRequest({},body,{wire:'chat'})
  assert.equal(result.messages[0].content,'ERROR: preserve this diagnostic\n20%\nERROR repeated\nERROR repeated')
  assert.equal(body.messages[0].content,content)
+})
+
+test('companion rejects prototype keys as project allowlist entries across archive, fold and history', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'ofm-proto-guard-'))
+  const projects = { real: dir }
+  const token = 'p'.repeat(32)
+  const server = createCompanion({ token, projects, dataDir: dir, history: { root: dir } })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const base = 'http://127.0.0.1:' + server.address().port
+  const post = (route, body) => fetch(base + route, { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  try {
+    const raw = 'synthetic original\n'.repeat(80)
+    const body = { messages: [{ role: 'assistant', content: '<!-- @context-fold begin report -->' + raw + '<!-- @context-fold end report -->' }] }
+    const payload = { body, meta: { wire: 'chat', sessionId: 's1' }, project: 'real' }
+    assert.equal((await post('/enhancements/fold', payload)).status, 200)
+    payload.body = { messages: [...body.messages, { role: 'user', content: 'later' }] }
+    const folded = await (await post('/enhancements/fold', payload)).json()
+    const id = folded.body.messages[0].content.match(/ofm-fold:([a-f0-9]{64})/)[1]
+    assert.equal((await post('/archive/read', { project: 'real', session: 's1', id })).status, 200)
+    for (const project of ['__proto__', 'constructor', 'toString']) {
+      for (const [route, input] of [
+        ['/archive/read', { project, session: 's1', id }],
+        ['/enhancements/fold', { project, body: { messages: [] }, meta: { sessionId: 's1' } }],
+        ['/enhancements/history', { project, body: { messages: [] }, meta: { wire: 'chat' } }],
+      ]) {
+        const response = await post(route, input)
+        assert.equal(response.status, 502, `${route} must reject unauthorized project ${project}`)
+        await response.text()
+      }
+    }
+  } finally { server.closeAllConnections(); await new Promise(r => server.close(r)); await fs.rm(dir, { recursive: true, force: true }) }
+})
+
+test('channel template selfTest verifies origin permission, credentials and a real HTTP probe', async () => {
+  const source = await fs.readFile(new URL('../template/main.mjs', import.meta.url), 'utf8')
+  const context = vm.createContext({ URL, console })
+  const module = new vm.SourceTextModule(source, { context })
+  await module.link(specifier => { throw new Error(`Unexpected import ${specifier}`) })
+  await module.evaluate()
+  const api = module.namespace.default
+  const manifest = JSON.parse(await fs.readFile(new URL('../template/ofm-plugin.json', import.meta.url), 'utf8'))
+
+  const seen = []
+  let upstreamStatus = 200
+  const upstream = http.createServer((req, res) => {
+    seen.push({ url: req.url, authorization: req.headers.authorization })
+    res.writeHead(upstreamStatus, { 'content-type': 'application/json' })
+    res.end(JSON.stringify(upstreamStatus === 200 ? { data: [{ id: 'example-model' }] } : { error: 'rejected' }))
+  })
+  upstream.listen(0, '127.0.0.1')
+  await once(upstream, 'listening')
+  const origin = `http://127.0.0.1:${upstream.address().port}`
+  const ctx = {
+    manifest: { ...manifest, permissions: { ...manifest.permissions, network: [origin] } },
+    config: { baseUrl: `${origin}/` },
+    secrets: { async get(key) { return key === 'apiKey' ? 'template-test-key' : null } },
+    async fetch(url, init) {
+      const response = await fetch(url, { headers: init?.headers })
+      return { status: response.status, ok: response.ok, json: () => response.json() }
+    },
+  }
+  try {
+    const placeholder = await api.selfTest({ ...ctx, config: {} })
+    assert.equal(placeholder.ok, false)
+    assert.match(placeholder.message, /permissions\.network/)
+    assert.equal(seen.length, 0)
+
+    const ok = await api.selfTest(ctx)
+    assert.equal(ok.ok, true)
+    assert.equal(ok.message, `已连通 ${origin}`)
+    assert.deepEqual(seen[0], { url: '/models', authorization: 'Bearer template-test-key' })
+
+    upstreamStatus = 502
+    const failed = await api.selfTest(ctx)
+    assert.equal(failed.ok, false)
+    assert.match(failed.message, /502/)
+  } finally {
+    upstream.closeAllConnections()
+    await new Promise(resolve => upstream.close(resolve))
+  }
 })

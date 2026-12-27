@@ -1,5 +1,5 @@
 export const PACKAGE_ID = 'middleware-hooks-mail-watch'
-export const VERSION = '0.1.0'
+export const VERSION = '0.1.1'
 const ERROR_PREFIX = 'MAIL_WATCH'
 export const hookDescriptors = Object.freeze([{"id": "watch", "event": "response", "priority": 0, "errorPolicy": "fail-open", "cancellable": false}, {"id": "release", "event": "session-end", "priority": 0, "errorPolicy": "fail-open", "cancellable": false}].map(Object.freeze))
 const hookPhases = {"watch": ["response", "stream", "cleanup"], "release": ["event", "cleanup"]}
@@ -104,9 +104,9 @@ export function selectAlerts(input, configuration = {}, previous = createWatchSt
  const listed = provider => !options.watch.providers.length || options.watch.providers.includes(provider)
  const offer = (alert, key, kind) => {
   if (now-(sent.get(key) ?? -Infinity) < options.cooldownMinutes[kind]*60000) return
+  if (mailed.length >= options.maxMailsPerHour) return
   if (!sent.has(key) && sent.size >= 2048) fail('STATE_LIMIT')
   sent.set(key, now)
-  if (mailed.length >= options.maxMailsPerHour) return
   mailed.push(now); alerts.push(alert)
  }
  if (options.watch.errors && Array.isArray(input.errors)) for (const row of input.errors) {

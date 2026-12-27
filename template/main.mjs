@@ -19,8 +19,6 @@
  * process, no filesystem, no sockets of its own. See docs/channel-api.md for
  * the full contract, docs/extension-format.md for every manifest field.
  */
-import { sdk } from 'ofm:sdk'
-
 export default {
   /**
    * Optional. Return the model rows this channel serves when the manifest's
@@ -65,7 +63,23 @@ export default {
    * request. Keep it cheap; it has the same timeout as every other hook.
    */
   async selfTest(ctx) {
-    return { ok: true, detail: 'nothing to test yet' }
+    const base = configured(ctx, 'baseUrl') ?? 'https://api.example.com'
+    let url
+    try { url = new URL(base) } catch { return { ok: false, message: 'baseUrl 不是有效的 URL' } }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return { ok: false, message: 'baseUrl 只支持 http(s)' }
+    if (url.username || url.password || url.search || url.hash) return { ok: false, message: 'baseUrl 不能包含凭据、查询或片段' }
+    const allowed = Array.isArray(ctx.manifest?.permissions?.network) ? ctx.manifest.permissions.network : []
+    if (!allowed.includes(url.origin)) return { ok: false, message: `origin ${url.origin} 不在 permissions.network 中` }
+    const key = await ctx.secrets.get('apiKey')
+    try {
+      const response = await ctx.fetch(`${url.origin}${trimSlash(url.pathname)}/models`, {
+        headers: key ? { authorization: `Bearer ${key}`, accept: 'application/json' } : { accept: 'application/json' },
+      })
+      if (!response.ok) return { ok: false, message: `上游探测返回 HTTP ${response.status}` }
+      return { ok: true, message: `已连通 ${url.origin}` }
+    } catch (error) {
+      return { ok: false, message: String(error?.message ?? error).slice(0, 200) }
+    }
   },
 }
 

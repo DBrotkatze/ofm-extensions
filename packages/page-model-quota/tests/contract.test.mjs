@@ -17,7 +17,7 @@ test.after(() => console.log(`contract assert calls: ${assertions}`))
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
 const f = json('tests/fixtures.json')
-const scope = { packageId: f.id, version: '0.1.0', contract: 'ofm-native-mechanism/1' }
+const scope = { packageId: f.id, version: '0.1.1', contract: 'ofm-native-mechanism/1' }
 const owner = { owner: true }
 async function load(file) {
   assert.ok(fs.existsSync(path.join(root, file)), `missing page implementation: ${file}`)
@@ -36,7 +36,7 @@ test('manifest contract and PageDescriptor match the API3 page capability', asyn
   assert.ok(fs.existsSync(path.join(root, 'ofm-plugin.json')), 'missing API3 page manifest')
   const manifest = json('ofm-plugin.json'), p = await load('protocol.mjs')
   assert.doesNotThrow(() => assertContract('ManifestV3', manifest))
-  assert.deepEqual([manifest.id, manifest.version, manifest.kind], [f.id, '0.1.0', 'page'])
+  assert.deepEqual([manifest.id, manifest.version, manifest.kind], [f.id, '0.1.1', 'page'])
   assert.deepEqual(manifest.contributes, { pages: [p.PAGE] })
   assert.deepEqual(manifest.permissions, { network: [], secrets: [], storage: false })
 })
@@ -109,6 +109,16 @@ test('owner, page and method scope are checked before any port access', async ()
     await assert.rejects(rpc(host, f.method, f.input, { owner: 'true' }), match('SCOPE_DENIED'))
     await assert.rejects(host.services.pages.rpc({ pageId: 'foreign', method: f.method, input: f.input }, owner), match('SCOPE_DENIED'))
     await assert.rejects(rpc(host, 'vault.read', {}), match('METHOD_DENIED'))
+    assert.equal(calls, 0)
+  } finally { await host.close() }
+})
+
+test('explicit null RPC input is rejected instead of widened to empty object', async () => {
+  let calls = 0
+  const port = { async query() { calls++; return f.raw } }
+  const host = await factory(port)
+  try {
+    for (const method of f.methods ?? [f.method]) await assert.rejects(rpc(host, method, null), match('INPUT_INVALID'))
     assert.equal(calls, 0)
   } finally { await host.close() }
 })
@@ -275,7 +285,7 @@ test('real VM sandbox executes factory, byte decoding, page projection, input re
       return module.namespace
     }
     const main = await evaluate('main.mjs'), hostModule = await evaluate('host.mjs')
-    const plugin = await main.createPlugin({ packageId: fixture.id, version: '0.1.0', contract: 'ofm-native-mechanism/1' })
+    const plugin = await main.createPlugin({ packageId: fixture.id, version: '0.1.1', contract: 'ofm-native-mechanism/1' })
     assert.ok(plugin.pages[fixture.pageId])
     const host = hostModule[fixture.factory]({ [fixture.port]: { async query() { return new TextEncoder().encode(JSON.stringify(fixture.raw)) } } })
     const envelope = { pageId: fixture.pageId, method: fixture.method, input: fixture.input }

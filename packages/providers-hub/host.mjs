@@ -1,6 +1,6 @@
 import {
   PACKAGE_ID, VERSION, PROVIDER_IDS, PROVIDER_DETAILS, providerDescriptors, descriptorOf,
-  listModels, readUsage, clone, fail, record, safeId, scopedAccount,
+  listModels, readUsage, prepareRequest, responseEvents, clone, fail, record, safeId, safeModelId, scopedAccount,
 } from './protocol.mjs'
 import { bytes, digestHex, hmacBytes, hex, base64 } from './bytes.mjs'
 
@@ -16,8 +16,8 @@ export const CREDENTIAL_BINDINGS = Object.freeze({
     usage: [auth('header', 'cookie', 'sessionCookie')],
   },
   'hub-accio': {
-    chat: [auth('body', 'token', 'accessToken')],
-    models: [auth('body', 'token', 'accessToken')],
+    chat: [{ target: 'body', name: 'token', path: ['token'], secret: 'accessToken' }],
+    models: [{ target: 'body', name: 'token', path: ['token'], secret: 'accessToken' }],
     usage: [auth('query', 'accessToken', 'accessToken')],
   },
   'hub-lobsterai': { chat: bearer('accessToken'), models: bearer('accessToken'), usage: bearer('accessToken') },
@@ -71,14 +71,22 @@ const profilesFor = () => {
     out[`${providerId}.chat`] = {
       providerId, origin: chatOrigin, path: chatPath, method: 'POST',
       staticHeaders: providerId === 'hub-lobsterai' ? {
-        accept: 'application/json', 'content-type': 'application/json',
+        'content-type': 'application/json',
         'X-LobsterAI-Client-Capabilities': 'chat,vision,tools', 'X-LobsterAI-Client-Version': lobsterClientVersion,
         'User-Agent': `LobsterAI/${lobsterClientVersion}`,
       } : { 'content-type': 'application/json' },
+      headers: {
+        accept: {},
+        ...(providerId === 'hub-accio' ? { utdid: {}, version: {}, appkey: {} } : {}),
+        ...(providerId === 'hub-autoclaw' || providerId === 'hub-autoclaw-cn'
+          ? { 'x-version': {}, 'x-auth-appid': {}, 'x-auth-timestamp': {}, 'x-auth-sign': {}, 'x-product': {}, 'x-request-model': {} }
+          : {}),
+        ...(providerId.startsWith('hub-monkeycode') ? { 'anthropic-version': {} } : {}),
+      },
       credentialBindings: clone(CREDENTIAL_BINDINGS[providerId].chat),
       responseProtocol: detail.responseProtocol,
+      ...(providerId === 'hub-accio' ? { queryKeys: ['sg_k'] } : {}),
       ...(providerId === 'hub-monkeycode' || providerId === 'hub-monkeycode-intl' ? { signerId: 'providers-hub.monkeycode' } : {}),
-      ...(providerId === 'hub-qiniu' ? {} : {}),
       ...(providerId === 'hub-autoclaw' || providerId === 'hub-autoclaw-cn' ? { signingMode: 'provider-prepared' } : {}),
     }
     if (!detail.endpoints.models.startsWith('static:')) {
@@ -103,6 +111,8 @@ const profilesFor = () => {
         'User-Agent': `LobsterAI/${lobsterClientVersion}`,
       } : json,
       credentialBindings: clone(CREDENTIAL_BINDINGS[providerId].usage),
+      ...(providerId === 'hub-autoclaw' || providerId === 'hub-autoclaw-cn' ? { queryKeys: ['biz_app_id'] } : {}),
+      ...(providerId === 'hub-loomy' ? { queryKeys: ['pageNo', 'pageSize', 'recordType'] } : {}),
       ...(providerId === 'hub-autoclaw' || providerId === 'hub-autoclaw-cn' ? { signerId: 'providers-hub.autoclaw-wallet' } : {}),
       ...(providerId === 'hub-qiniu' ? { signerId: 'providers-hub.qiniu-usage', queryKeys: ['start', 'end', 'g'] } : {}),
       ...(providerId.startsWith('hub-monkeycode') ? { credentialOptional: true } : {}),
@@ -111,9 +121,16 @@ const profilesFor = () => {
   // AStudio inference base_url is supplied by the authenticated account's model config,
   // not a fixed gateway origin. The prepare step admits only HTTPS *.xf-yun.com hosts.
   out['hub-astudio.chat'] = {
-    providerId: 'hub-astudio', originPattern: 'https://*.xf-yun.com', path: '{modelBasePath}/chat/completions',
+    providerId: 'hub-astudio', origin: 'https://maas-api.cn-huabei-1.xf-yun.com', path: '/model-gateway/v1/chat/completions',
+    originPattern: 'https://*.xf-yun.com',
     method: 'POST', staticHeaders: { 'content-type': 'application/json' },
-    credentialBindings: clone(CREDENTIAL_BINDINGS['hub-astudio'].chat), responseProtocol: 'openai-chat',
+    headers: { accept: {} },
+    credentialBindings: [], responseProtocol: 'openai-chat', signerId: 'providers-hub.astudio-key',
+  }
+  out['hub-astudio.configs'] = {
+    providerId: 'hub-astudio', origin: 'https://agent.xfyun.cn', path: '/xingchen-studio/bot/models/configs', method: 'GET',
+    staticHeaders: { accept: 'application/json' },
+    credentialBindings: [{ target: 'header', name: 'cookie', secret: 'sessionCookie' }],
   }
   // The regional AutoClaw signer uses the provider's public app id/key and timestamp.
   for (const providerId of ['hub-autoclaw', 'hub-autoclaw-cn']) {
@@ -182,7 +199,8 @@ function planFor(providerId, operation, context) {
   return {
     requestId: context?.requestId ?? `providers-hub-${providerId}-${operation}`,
     transport: 'http', url: profile.origin + path, method: profile.method,
-    ...(body === undefined ? {} : { body }), credentialRef: clone(context?.credentialRef),
+    ...(body === undefined ? {} : { body }),
+    ...(!profile.credentialBindings.length && !profile.signerId ? {} : { credentialRef: clone(context?.credentialRef) }),
   }
 }
 function validateServiceInput(input, context, providerId) {
@@ -192,8 +210,11 @@ function validateServiceInput(input, context, providerId) {
   return accountRef
 }
 function unwrapResult(answer) {
-  if (answer?.status >= 400) fail('HUB_UPSTREAM_REJECTED')
-  return answer?.body ?? answer?.data ?? answer
+  if (answer && typeof answer === 'object' && Number.isInteger(answer.status)) {
+    if (answer.status >= 400) fail('HUB_UPSTREAM_REJECTED')
+    return Object.hasOwn(answer, 'body') ? answer.body : answer
+  }
+  return answer
 }
 function timestampPrompt(body) {
   const textOfContent = value => typeof value === 'string' ? value : Array.isArray(value) ? value.map(item => typeof item?.text === 'string' ? item.text : '').find(Boolean) : ''
@@ -215,9 +236,132 @@ function qiniuHeader(accessKey, secretKey, draft) {
   return `Qiniu ${accessKey}:${signature}`
 }
 
+const AStudioAllowedOrigins = new Set([
+  'https://astronstudio-api-volces-prod.xf-yun.com',
+  'https://maas-api.cn-huabei-1.xf-yun.com',
+])
+function aStudioBaseUrl(value) {
+  let url
+  try { url = new URL(value) } catch { fail('HUB_ASTUDIO_MODEL_ENDPOINT_REQUIRED') }
+  if (url.protocol !== 'https:' || !/(^|\.)xf-yun\.com$/i.test(url.hostname) || url.username || url.password || url.search || url.hash) fail('HUB_ASTUDIO_ENDPOINT_DENIED')
+  if (!AStudioAllowedOrigins.has(url.origin)) fail('HUB_ASTUDIO_ENDPOINT_DENIED')
+  return `${url.origin}${url.pathname.replace(/\/chat\/completions\/?$/, '').replace(/\/$/, '')}`
+}
+function aStudioConfigsFromBody(body) {
+  const raw = Array.isArray(body?.data) ? body.data : Array.isArray(body) ? body : []
+  const out = []
+  for (const row of raw) {
+    const model = typeof row?.model === 'string' ? row.model.trim() : ''
+    const baseUrl = typeof row?.base_url === 'string' ? row.base_url.trim() : ''
+    const apiKey = typeof row?.api_key === 'string' ? row.api_key.trim() : typeof row?.apiKey === 'string' ? row.apiKey.trim() : ''
+    if (!model || !baseUrl || !apiKey) continue
+    try { out.push({ model, baseUrl: aStudioBaseUrl(baseUrl), apiKey }) } catch {}
+  }
+  return out
+}
+function usageSnapshot(accountRef, usage, providerId) {
+  const metric = (keys) => {
+    for (const key of keys) {
+      const value = usage?.[key]
+      if (Number.isSafeInteger(value) && value >= 0) return value
+    }
+    return null
+  }
+  const values = providerId === 'hub-accio'
+    ? { input_tokens: metric(['prompt_token_count', 'promptTokenCount']), output_tokens: metric(['candidates_token_count', 'candidatesTokenCount']), total_tokens: metric(['total_token_count', 'totalTokenCount']), reasoning_tokens: metric(['thoughts_token_count', 'thoughtsTokenCount']) }
+    : providerId.startsWith('hub-monkeycode')
+      ? { input_tokens: metric(['input_tokens']), output_tokens: metric(['output_tokens']), cache_read_tokens: metric(['cache_read_input_tokens']), cache_write_tokens: metric(['cache_creation_input_tokens']) }
+      : { input_tokens: metric(['prompt_tokens', 'input_tokens']), output_tokens: metric(['completion_tokens', 'output_tokens']), total_tokens: metric(['total_tokens']), cache_read_tokens: usage?.prompt_tokens_details?.cached_tokens ?? null, reasoning_tokens: usage?.completion_tokens_details?.reasoning_tokens ?? null }
+  const windows = ['input_tokens', 'output_tokens', 'cache_read_tokens', 'cache_write_tokens', 'reasoning_tokens', 'total_tokens']
+    .filter(id => id !== 'total_tokens' || values[id] !== null)
+    .map(id => {
+      const used = values[id] ?? null
+      return { id, state: used === null ? 'unknown' : 'known', unit: 'tokens', used, limit: null, remaining: null, resetsAt: null }
+    })
+  return {
+    accountRef: clone(accountRef), fetchedAt: Date.now(), state: windows.some(row => row.state === 'known') ? 'known' : 'unknown',
+    windows, plan: null, credits: null, calls: null,
+  }
+}
+function errorCodeOf(error, fallback) {
+  return typeof error?.code === 'string' && /^[A-Z][A-Z0-9_]{1,90}$/.test(error.code) ? error.code : fallback
+}
+async function* streamEventChunks(response) {
+  if (response?.body?.[Symbol.asyncIterator]) {
+    for await (const chunk of response.body) yield chunk
+    return
+  }
+  if (response?.body?.getReader) {
+    const reader = response.body.getReader()
+    try { for (;;) { const step = await reader.read(); if (step.done) break; yield step.value } }
+    finally { reader.releaseLock?.() }
+    return
+  }
+  fail('HUB_STREAM_REQUIRED')
+}
+function isEventStream(response) {
+  const contentType = String(response?.headers?.['content-type'] ?? '').toLowerCase()
+  return contentType.includes('text/event-stream')
+}
+async function* nonStreamEvents(providerId, response) {
+  const chunks = []
+  for await (const chunk of streamEventChunks(response)) chunks.push(bytes(chunk))
+  const total = chunks.reduce((sum, row) => sum + row.byteLength, 0)
+  const merged = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) { merged.set(chunk, offset); offset += chunk.byteLength }
+  let payload
+  try { payload = JSON.parse(new TextDecoder().decode(merged)) } catch { fail('HUB_STREAM_JSON_INVALID') }
+  if (providerId === 'hub-monkeycode' || providerId === 'hub-monkeycode-intl') {
+    if (payload?.type === 'message') {
+      if (payload.usage) yield { type: 'usage', usage: payload.usage }
+      for (const [index, block] of (payload.content ?? []).entries()) {
+        if (block?.type === 'text' && block.text) yield { type: 'text', payload: { text: block.text, index } }
+        if (block?.type === 'thinking' && block.thinking) yield { type: 'reasoning', payload: { text: block.thinking, index } }
+      }
+      yield { type: 'finish', reason: payload.stop_reason ?? 'end_turn' }
+      return
+    }
+  }
+  const choice = payload?.choices?.[0]
+  const message = choice?.message ?? {}
+  if (typeof message.reasoning_content === 'string' && message.reasoning_content) yield { type: 'reasoning', payload: { text: message.reasoning_content, index: 0 } }
+  if (typeof message.content === 'string' && message.content) yield { type: 'text', payload: { text: message.content, index: 0 } }
+  if (payload?.usage) yield { type: 'usage', usage: payload.usage }
+  yield { type: 'finish', reason: choice?.finish_reason ?? 'stop' }
+}
+async function* toWebStreamChunks(source, signal) {
+  for await (const chunk of source) {
+    if (signal?.aborted) return
+    yield chunk
+  }
+}
+function sseReadable(source, signal) {
+  const iterator = toWebStreamChunks(source, signal)[Symbol.asyncIterator]()
+  return new ReadableStream({
+    async pull(controller) {
+      const step = await iterator.next()
+      if (step.done) controller.close()
+      else controller.enqueue(step.value)
+    },
+    async cancel() { await iterator.return?.() },
+  })
+}
+function errorProjection(error, providerId) {
+  const prefix = providerId.replace(/^hub-/, '').toUpperCase().replace(/-/g, '_')
+  const code = errorCodeOf(error, 'UPSTREAM_ERROR')
+  return { code, message: code, stage: 'request', retryable: error?.retryable === true, ...(Number.isInteger(error?.status) ? { details: { status: error.status } } : {}), ...(code.startsWith('HUB_') ? { details: { providerError: code } } : {}) }
+}
+
 export function createProvidersHubHostServices(ports) {
   requireTransport(ports)
   let closed = false
+  const requestProfiles = clone(REQUEST_PROFILES)
+  const aStudioEndpoints = new Map()
+  const aStudioKeys = new Map()
+  const accioDevices = new Map()
+  const accioRoutes = new Map()
+  const clock = typeof ports.clock === 'function' ? ports.clock : () => Date.now()
   const check = signal => { if (closed) fail('HUB_HOST_CLOSED'); if (signal?.aborted) fail('HUB_CANCELLED') }
   const adapter = Object.freeze({
     async begin(context) {
@@ -250,7 +394,97 @@ export function createProvidersHubHostServices(ports) {
       const credential = context.credential ?? {}
       return { ...draft, headers: { ...draft.headers, authorization: qiniuHeader(secretOf(credential, 'accessKey'), secretOf(credential, 'secretKey'), draft) } }
     },
+    'providers-hub.astudio-key'(draft, context = {}) {
+      check(context.signal)
+      const accountId = context.accountRef?.accountId
+      const key = accountId === undefined ? undefined : aStudioKeys.get(`${accountId}\n${draft.url}`)
+      const fallback = context.credential?.secrets?.apiKey
+      const token = key ?? fallback
+      if (typeof token !== 'string' || !token) fail('HUB_CREDENTIAL_FIELD_MISSING')
+      return { ...draft, headers: { ...draft.headers, authorization: `Bearer ${token}` } }
+    },
   })
+
+  function registerAStudioRoute(origin, pathname) {
+    requestProfiles['hub-astudio.chat'] = {
+      ...requestProfiles['hub-astudio.chat'],
+      origin, path: pathname, signerId: 'providers-hub.astudio-key', credentialBindings: [],
+    }
+  }
+
+  async function fetchAStudioConfigs(context, credential) {
+    const cookie = credential?.secrets?.sessionCookie
+    if (typeof cookie !== 'string' || !cookie) return []
+    const profile = REQUEST_PROFILES['hub-astudio.configs']
+    const plan = { requestId: `providers-hub-astudio-configs-${context.accountRef.accountId}`, transport: 'http', url: profile.origin + profile.path, method: 'GET', credentialRef: clone(context.credentialRef) }
+    const answer = await ports.requestJson(plan, {
+      credential: { secrets: { sessionCookie: cookie } }, credentialBindings: clone(profile.credentialBindings), signal: context.signal,
+      timeoutMs: 15000, retry: { maxAttempts: 1 },
+    })
+    check(context.signal)
+    return aStudioConfigsFromBody(unwrapResult(answer))
+  }
+
+  async function resolveAStudioTarget(raw, context) {
+    const modelId = String(raw.modelId ?? raw.input?.model ?? '').replace(/^hub-astudio\//, '')
+    const matchFor = rows => rows.find(row => row.model === modelId) ?? rows[0]
+    const cached = aStudioEndpoints.get(context.accountRef.accountId)
+    let rows = cached?.rows ?? [], hit = matchFor(rows)
+    if (!hit || clock() - (cached?.at ?? 0) > 25 * 60000) {
+      try {
+        const credential = await ports.withCredential(context.accountRef, async lease => lease?.credential ?? lease, { signal: context.signal, credentialRef: clone(context.credentialRef) })
+        const fresh = credential ? await fetchAStudioConfigs(context, credential) : []
+        if (fresh.length) {
+          rows = fresh
+          aStudioEndpoints.set(context.accountRef.accountId, { rows, at: clock() })
+          hit = matchFor(rows)
+        }
+      } catch {}
+    }
+    if (hit) {
+      const url = new URL(`${hit.baseUrl}/chat/completions`)
+      registerAStudioRoute(url.origin, url.pathname)
+      aStudioKeys.set(`${context.accountRef.accountId}\n${url.href}`, hit.apiKey)
+      return { endpoint: `${hit.baseUrl}/chat/completions`, apiKey: hit.apiKey }
+    }
+    const fallbackEndpoint = 'https://maas-api.cn-huabei-1.xf-yun.com/model-gateway/v1/chat/completions'
+    registerAStudioRoute('https://maas-api.cn-huabei-1.xf-yun.com', '/model-gateway/v1/chat/completions')
+    aStudioKeys.delete(`${context.accountRef.accountId}\n${fallbackEndpoint}`)
+    return { endpoint: fallbackEndpoint, apiKey: null }
+  }
+
+  function accioDeviceId(context) {
+    const key = context.accountRef.accountId
+    if (!accioDevices.has(key)) {
+      const seed = `${key}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`
+      accioDevices.set(key, `accio${digestHex('sha256', seed).slice(0, 20)}`)
+    }
+    return accioDevices.get(key)
+  }
+
+  async function hostCallContext(providerId, raw, context) {
+    const call = {
+      packageId: PACKAGE_ID, providerId, accountRef: clone(raw.accountRef), signal: context.signal,
+      credentialRef: clone(context.credentialRef), now: clock(), timestampSeconds: Math.floor(clock() / 1000),
+    }
+    if (providerId === 'hub-accio') {
+      const bare = String(raw.modelId ?? '').replace(/^hub-accio\//, '')
+      const metaUpstream = raw.extensions?.ofmModelMetadata?.upstreamId
+      const explicit = raw.input?.modelMetadata?.upstreamId ?? metaUpstream
+      if (safeModelId(explicit)) call.model = { upstreamId: explicit }
+      else {
+        const known = accioRoutes.get(context.accountRef.accountId)?.find(row => row[0] === bare)?.[5]
+        if (known) call.model = { upstreamId: known }
+      }
+      call.model ??= { upstreamId: listModels(providerId, { accountRef: raw.accountRef }, context).find(row => row.id === raw.modelId || row.id === `hub-accio/${bare}`)?.upstreamId ?? bare }
+      call.deviceId = accioDeviceId(context)
+    }
+    if (providerId === 'hub-astudio') {
+      const resolved = await resolveAStudioTarget(raw, context)
+      call.modelEndpoint = resolved.endpoint.slice(0, -'/chat/completions'.length)
+    }
+    return call
+  }
 
   async function readCatalog(input, context, providerId, refresh = false) {
     check(context?.signal)
@@ -262,8 +496,12 @@ export function createProvidersHubHostServices(ports) {
     const plan = planFor(providerId, 'models', context)
     const fetchData = async credential => {
       check(context.signal)
+      const secrets = credential?.secrets ?? credential?.credential?.secrets ?? credential
       const response = await ports.requestJson(plan, {
-        credential: clone(credential), credentialBindings: clone(profile.credentialBindings), signal: context.signal,
+        credential: { secrets: providerId === 'hub-astudio' && !secrets?.accessToken && secrets?.apiKey
+          ? { ...clone(secrets), accessToken: secrets.apiKey }
+          : clone(secrets) },
+        credentialBindings: clone(profile.credentialBindings), signal: context.signal,
         timeoutMs: 15000, retry: { maxAttempts: 1 }, ...(profile.signerId ? { signer: signers[profile.signerId] } : {}),
       })
       check(context.signal)
@@ -274,6 +512,15 @@ export function createProvidersHubHostServices(ports) {
       return listModels(providerId, { accountRef: ref, catalogPayload: unwrapResult(answer) }, context)
     }
     const answer = await ports.withCredential(ref, fetchData, { signal: context.signal, expectedRevision: context.expectedRevision, credentialRef: clone(context.credentialRef) })
+    if (providerId === 'hub-accio' && answer && typeof answer === 'object') {
+      const routes = accioRoutes.get(ref.accountId) ?? []
+      const groups = Array.isArray(answer?.data) ? answer.data : Array.isArray(answer) ? answer : []
+      const merged = [...groups.flatMap(group => (Array.isArray(group?.modelList) ? group.modelList : []).filter(row => row?.visible === true && typeof row?.modelCode === 'string').map(row => {
+        const slug = (row.modelDisplayName ?? row.modelCode).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || row.modelCode
+        return [slug, row.modelDisplayName ?? slug, null, null, row.multimodal === true, row.modelCode]
+      })), ...routes]
+      accioRoutes.set(ref.accountId, merged.slice(0, 512))
+    }
     return listModels(providerId, { accountRef: ref, catalogPayload: answer }, context)
   }
   async function readQuota(input, context, providerId) {
@@ -284,10 +531,11 @@ export function createProvidersHubHostServices(ports) {
     if (!profile || !plan) return readUsage(providerId, {}, ref, context.now)
     return ports.withCredential(ref, async credential => {
       check(context.signal)
-      if (providerId.startsWith('hub-monkeycode') && !credential?.secrets?.sessionCookie) return readUsage(providerId, {}, ref, context.now)
-      if (providerId === 'hub-qiniu' && (!credential?.secrets?.accessKey || !credential?.secrets?.secretKey)) return readUsage(providerId, {}, ref, context.now)
+      const secrets = credential?.credential?.secrets ?? credential?.secrets ?? {}
+      if (providerId.startsWith('hub-monkeycode') && !secrets.sessionCookie) return readUsage(providerId, {}, ref, context.now)
+      if (providerId === 'hub-qiniu' && (!secrets.accessKey || !secrets.secretKey)) return readUsage(providerId, {}, ref, context.now)
       const response = await ports.requestJson(plan, {
-        credential: clone(credential), credentialBindings: clone(profile.credentialBindings), signal: context.signal,
+        credential: { secrets: clone(secrets) }, credentialBindings: clone(profile.credentialBindings), signal: context.signal,
         timeoutMs: 15000, retry: { maxAttempts: 1 }, ...(profile.signerId ? { signer: signers[profile.signerId] } : {}),
       })
       check(context.signal)
@@ -301,9 +549,6 @@ export function createProvidersHubHostServices(ports) {
     methods[`${providerId}.models.refresh`] = (input, context) => readCatalog(input, context, providerId, true)
     methods[`${providerId}.usage.read`] = (input, context) => readQuota(input, context, providerId)
   }
-  // The production candidate asks a registration for standard method names. One
-  // host serves all eleven providerIds, so dispatch on the account's provider
-  // instead of exposing only prefixed aliases.
   const providerFor = (input, context) => {
     const providerId = context?.providerId ?? input?.accountRef?.providerId
     if (!PROVIDER_IDS.includes(providerId)) fail('HUB_ACCOUNT_SCOPE_MISMATCH')
@@ -314,10 +559,61 @@ export function createProvidersHubHostServices(ports) {
   for (const [method, read] of [['models.list', readCatalog], ['models.refresh', (input, context, providerId) => readCatalog(input, context, providerId, true)], ['usage.read', readQuota]]) {
     methods[method] = (input, context) => read(input, context, providerFor(input, context))
   }
-  const services = Object.freeze({ read: Object.freeze({ methods: Object.freeze(methods) }) })
+
+  async function* execute(raw, context) {
+    let sequence = 0, response
+    const signal = context.signal
+    const emit = event => ({ requestId: raw.requestId, sequence: sequence++, ...event })
+    try {
+      check(signal)
+      if (!PROVIDER_IDS.includes(context.providerId) || raw?.accountRef?.providerId !== context.providerId || context.accountRef?.providerId !== context.providerId) fail('HUB_ACCOUNT_SCOPE_MISMATCH')
+      if (typeof context.transport?.requestStream !== 'function') fail('HUB_TRANSPORT_PORT_REQUIRED')
+      const providerId = context.providerId
+      const call = await hostCallContext(providerId, raw, context)
+      const prepared = prepareRequest(providerId, { ...raw, extensions: { ...(raw.extensions ?? {}), ofmCredentialRef: context.credentialRef } }, call)
+      const requestOptions = {
+        signal, timeoutMs: raw.timeoutMs ?? 300000, retry: { maxAttempts: 1 },
+        trustedHttpFailure: { endpointId: `${providerId}.chat`, allowText: true, classify: () => ({ code: `${providerId.toUpperCase().replace(/-/g, '_')}_HTTP_REJECTED` }) },
+      }
+      response = await context.transport.requestStream(prepared, requestOptions)
+      yield emit({ type: 'start', payload: { providerId, modelId: raw.modelId } })
+      const source = isEventStream(response) ? responseEvents(providerId, sseReadable(streamEventChunks(response), signal), { signal }) : nonStreamEvents(providerId, response)
+      let terminal = null, usage = null, cancelled = null
+      for await (const event of source) {
+        if (event.type === 'usage') { usage = event.usage; continue }
+        if (event.type === 'finish') { terminal = event; continue }
+        if (event.type === 'cancelled') { cancelled = event; break }
+        if (event.type === 'error') { yield emit(event); return }
+        yield emit(event)
+      }
+      await response.completion
+      if (cancelled || signal?.aborted) {
+        yield emit({ type: 'cancelled', reason: cancelled?.reason ?? 'HUB_CANCELLED' })
+        return
+      }
+      if (usage) yield emit({ type: 'usage', usage: usageSnapshot(raw.accountRef, usage, providerId) })
+      if (!terminal) fail('HUB_STREAM_INCOMPLETE')
+      yield emit({ type: 'finish', reason: terminal.reason })
+    } catch (error) {
+      if (!sequence) yield emit({ type: 'start', payload: { providerId: context.providerId } })
+      if (signal?.aborted || error?.code === 'HUB_CANCELLED' || error?.code === 'CANCELLED') yield emit({ type: 'cancelled', reason: 'HUB_CANCELLED' })
+      else yield emit({ type: 'error', error: errorProjection(error, context.providerId) })
+    } finally {
+      await Promise.resolve(response?.cancel?.()).catch(() => {})
+      if (aStudioKeys.size > 128) {
+        const first = aStudioKeys.keys().next().value
+        aStudioKeys.delete(first)
+      }
+    }
+  }
+
+  const services = Object.freeze({
+    read: Object.freeze({ methods: Object.freeze(methods) }),
+    execute,
+  })
   return Object.freeze({
     adapter,
-    requestProfiles: clone(REQUEST_PROFILES),
+    requestProfiles,
     credentialBindings: clone(CREDENTIAL_BINDINGS),
     providerDescriptor: clone(providerDescriptors),
     services,

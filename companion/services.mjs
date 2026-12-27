@@ -83,7 +83,7 @@ export function createServices(config) {
     async recall({ body, meta, project }, signal) {
       if (!config.history?.root) throw new Error('未配置历史召回插件')
       // Projects are selected from a local allowlist, never arbitrary client paths.
-      const cwd = config.projects?.[project]
+      const cwd = typeof project === 'string' && config.projects && Object.hasOwn(config.projects, project) ? config.projects[project] : undefined
       if (!cwd) throw new Error('项目尚未在社区桥配置中授权')
       const module = await service('history', () => moduleFile(config.history.root, 'extensions/magpie/deja.hooks.mjs'))
       return await module.onRequest(body, { protocol: meta.wire === 'messages' ? 'anthropic' : meta.wire, session: meta.sessionId ?? '', cwd,

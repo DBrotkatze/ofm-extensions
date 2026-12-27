@@ -1,6 +1,6 @@
 import { createGuard } from './rpc.mjs'
 export const G = createGuard('FREE_TOKENS')
-export const PACKAGE_ID = 'page-free-tokens', VERSION = '0.1.0', PORT = 'freeTokensReadModel'
+export const PACKAGE_ID = 'page-free-tokens', VERSION = '0.1.1', PORT = 'freeTokensReadModel'
 export const PAGE = { id: 'free-tokens', title: 'Token 羊毛', entry: 'page/index.html', rpcMethods: ['deals.query'], csp: { connectSrc: ["'none'"], scriptSrc: ["'self'"] } }
 export const MUTATIONS = []
 export function prepareRequest(method, input = {}, context = {}) {

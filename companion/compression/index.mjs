@@ -37,7 +37,7 @@ export function apply(body, ctx, options) {
       rules.add(rule)
     }
     if (config.applyToCodeBlocks) {
-      const result = compactCodeBlocks(text)
+      const result = compactCodeBlocks(text, { preserveDocstrings: config.preserveDocstrings })
       use(result, result.changed, 'rtk-code-strip', 'rtk:code-strip')
     }
     if (!skipFilters) {

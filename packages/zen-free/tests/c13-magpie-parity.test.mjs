@@ -366,7 +366,7 @@ test('manifest, source metadata and descriptor evidence are synced to Magpie 0.1
   const manifest = JSON.parse(fs.readFileSync(new URL('../ofm-plugin.json', import.meta.url), 'utf8'))
   const source = JSON.parse(fs.readFileSync(new URL('../source.json', import.meta.url), 'utf8'))
   const evidence = manifest.contributes.providers[0].evidence
-  assert.equal(VERSION, '0.1.1')
+  assert.equal(VERSION, '0.1.2')
   assert.equal(manifest.version, VERSION)
   assert.deepEqual(evidence, { version: '0.1.36', source: 'npm:@magpie-community/opencode-zen-free-auth@0.1.36', verifiedAt: null })
   assert.deepEqual(descriptor.evidence, evidence)
