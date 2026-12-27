@@ -67,11 +67,12 @@ export default {
     let url
     try { url = new URL(base) } catch { return { ok: false, message: 'baseUrl 不是有效的 URL' } }
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return { ok: false, message: 'baseUrl 只支持 http(s)' }
+    if (url.username || url.password || url.search || url.hash) return { ok: false, message: 'baseUrl 不能包含凭据、查询或片段' }
     const allowed = Array.isArray(ctx.manifest?.permissions?.network) ? ctx.manifest.permissions.network : []
     if (!allowed.includes(url.origin)) return { ok: false, message: `origin ${url.origin} 不在 permissions.network 中` }
     const key = await ctx.secrets.get('apiKey')
     try {
-      const response = await ctx.fetch(`${trimSlash(base)}/models`, {
+      const response = await ctx.fetch(`${url.origin}${trimSlash(url.pathname)}/models`, {
         headers: key ? { authorization: `Bearer ${key}`, accept: 'application/json' } : { accept: 'application/json' },
       })
       if (!response.ok) return { ok: false, message: `上游探测返回 HTTP ${response.status}` }

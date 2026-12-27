@@ -396,7 +396,8 @@ export function createProvidersHubHostServices(ports) {
     },
     'providers-hub.astudio-key'(draft, context = {}) {
       check(context.signal)
-      const key = aStudioKeys.get(draft.url)
+      const accountId = context.accountRef?.accountId
+      const key = accountId === undefined ? undefined : aStudioKeys.get(`${accountId}\n${draft.url}`)
       const fallback = context.credential?.secrets?.apiKey
       const token = key ?? fallback
       if (typeof token !== 'string' || !token) fail('HUB_CREDENTIAL_FIELD_MISSING')
@@ -443,12 +444,12 @@ export function createProvidersHubHostServices(ports) {
     if (hit) {
       const url = new URL(`${hit.baseUrl}/chat/completions`)
       registerAStudioRoute(url.origin, url.pathname)
-      aStudioKeys.set(url.href, hit.apiKey)
+      aStudioKeys.set(`${context.accountRef.accountId}\n${url.href}`, hit.apiKey)
       return { endpoint: `${hit.baseUrl}/chat/completions`, apiKey: hit.apiKey }
     }
     const fallbackEndpoint = 'https://maas-api.cn-huabei-1.xf-yun.com/model-gateway/v1/chat/completions'
     registerAStudioRoute('https://maas-api.cn-huabei-1.xf-yun.com', '/model-gateway/v1/chat/completions')
-    aStudioKeys.delete(fallbackEndpoint)
+    aStudioKeys.delete(`${context.accountRef.accountId}\n${fallbackEndpoint}`)
     return { endpoint: fallbackEndpoint, apiKey: null }
   }
 
@@ -582,6 +583,7 @@ export function createProvidersHubHostServices(ports) {
         if (event.type === 'usage') { usage = event.usage; continue }
         if (event.type === 'finish') { terminal = event; continue }
         if (event.type === 'cancelled') { cancelled = event; break }
+        if (event.type === 'error') { yield emit(event); return }
         yield emit(event)
       }
       await response.completion
@@ -597,7 +599,7 @@ export function createProvidersHubHostServices(ports) {
       if (signal?.aborted || error?.code === 'HUB_CANCELLED' || error?.code === 'CANCELLED') yield emit({ type: 'cancelled', reason: 'HUB_CANCELLED' })
       else yield emit({ type: 'error', error: errorProjection(error, context.providerId) })
     } finally {
-      await response?.cancel?.().catch?.(() => {})
+      await Promise.resolve(response?.cancel?.()).catch(() => {})
       if (aStudioKeys.size > 128) {
         const first = aStudioKeys.keys().next().value
         aStudioKeys.delete(first)

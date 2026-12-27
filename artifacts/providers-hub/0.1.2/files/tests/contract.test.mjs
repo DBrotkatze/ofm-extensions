@@ -378,3 +378,57 @@ test('entire entry graph loads and prepares all eleven providers in the real loa
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /vm prepare 11 OK/)
 })
+
+test('execute emits a single error event without a trailing incomplete error', async () => {
+  const { createProvidersHubHostServices } = await loadHost()
+  const sse = `data: ${JSON.stringify({ error: { message: 'upstream boom' } })}\n\ndata: [DONE]\n\n`
+  const host = createProvidersHubHostServices({
+    requestJson: async () => ({ status: 200, body: {} }),
+    withCredential: async (_ref, fn) => fn({ secrets: { apiKey: '{{SECRET_j5azab5v}}' } }),
+  })
+  const ctx = { ...context('hub-qiniu'), credentialRef, transport: {} }
+  ctx.transport.requestStream = async () => ({
+    headers: { 'content-type': 'text/event-stream' },
+    body: new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(sse)); c.close() } }),
+    completion: Promise.resolve(),
+    cancel() {},
+  })
+  const events = []
+  for await (const event of host.services.execute(request('hub-qiniu'), ctx)) events.push(event)
+  const errors = events.filter(row => row.type === 'error')
+  assert.equal(errors.length, 1)
+  assert.equal(events.at(-1).type, 'error')
+})
+
+test('astudio per-account api keys do not leak across accounts sharing the same base url', async () => {
+  const { createProvidersHubHostServices } = await loadHost()
+  const host = createProvidersHubHostServices({
+    requestJson: async (plan, options) => {
+      if (plan.url.includes('/bot/models/configs')) {
+        const cookie = options.credential.secrets.sessionCookie
+        return { status: 200, body: [{ model: 'm1', base_url: 'https://maas-api.cn-huabei-1.xf-yun.com/model-gateway/v1', api_key: `key-${cookie}` }] }
+      }
+      return { status: 200, body: {} }
+    },
+    withCredential: async ref => ({ secrets: { sessionCookie: `cookie-${ref.accountId}` } }),
+  })
+  const streamOf = () => ({
+    headers: { 'content-type': 'text/event-stream' },
+    body: new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ choices: [{ delta: { content: 'ok' } }] })}\n\ndata: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }] })}\n\ndata: [DONE]\n\n`)); c.close() } }),
+    completion: Promise.resolve(),
+    cancel() {},
+  })
+  const ctxA = { ...context('hub-astudio'), providerId: 'hub-astudio', accountRef: account('hub-astudio'), credentialRef, transport: { requestStream: async () => streamOf() } }
+  const ctxB = { ...ctxA, accountRef: { ...account('hub-astudio'), accountId: 'account-b' }, transport: { requestStream: async () => streamOf() } }
+  for (const [ctx, id] of [[ctxA, 'account-a'], [ctxB, 'account-b']]) {
+    const req = { ...request('hub-astudio'), accountRef: { ...account('hub-astudio'), accountId: id }, modelId: 'hub-astudio/m1' }
+    for await (const _event of host.services.execute(req, ctx)) void _event
+  }
+  const url = 'https://maas-api.cn-huabei-1.xf-yun.com/model-gateway/v1/chat/completions'
+  const draft = { url, method: 'POST', headers: {} }
+  const aSigned = host.signers['providers-hub.astudio-key'](draft, { accountRef: { accountId: 'account-a' } })
+  const bSigned = host.signers['providers-hub.astudio-key'](draft, { accountRef: { accountId: 'account-b' } })
+  assert.equal(aSigned.headers.authorization, 'Bearer key-cookie-account-a')
+  assert.equal(bSigned.headers.authorization, 'Bearer key-cookie-account-b')
+  await host.close()
+})
