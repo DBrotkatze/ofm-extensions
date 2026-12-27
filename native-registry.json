@@ -1,6 +1,6 @@
 {
   "format": "ofm-native-registry/1",
-  "generatedAt": "2026-12-24T13:09:58.010Z",
+  "generatedAt": "2026-12-27T08:19:22.412Z",
   "sdk": {
     "contract": "ofm-provider-api/3",
     "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
@@ -46189,6 +46189,429 @@
               "artifactPath": "kiro/0.1.1/files/tests/contract.test.mjs"
             }
           ]
+        },
+        {
+          "version": "0.1.2",
+          "artifactPath": "kiro/0.1.2",
+          "artifactDigest": "50f63e78155e145f03069023b483a925e393a079434ab9fc3d2183cade5cd90b",
+          "artifactDescriptor": {
+            "path": "kiro/0.1.2/artifact.json",
+            "bytes": 2310,
+            "sha256": "280bb65f3f4d7dc3b6b7448fabfd7d8314e3e3e727faf77c55b38c2e73e4616b"
+          },
+          "runtimeContentSha256": "1b4d6c63f40d1c63fcde520ce2e2e7e15699a5ca940b62ed22e59be22bd017d3",
+          "manifestSchemaVersion": 3,
+          "manifest": {
+            "schemaVersion": 3,
+            "providerApi": 3,
+            "id": "kiro",
+            "version": "0.1.2",
+            "name": "Kiro",
+            "description": "Native Kiro subscription/API-key authentication, regional live models, credit usage and AWS event streaming.",
+            "author": "OFM contributors",
+            "license": "MIT",
+            "kind": "provider",
+            "main": "main.mjs",
+            "files": [
+              "LICENSE",
+              "NOTICE",
+              "SOURCE.json",
+              "host-registration.json",
+              "host.mjs",
+              "main.mjs",
+              "ofm-build.json",
+              "ofm-plugin.json",
+              "protocol.mjs",
+              "stream.mjs",
+              "tests/c13-magpie-parity.test.mjs",
+              "tests/contract.test.mjs"
+            ],
+            "permissions": {
+              "network": [
+                "https://app.kiro.dev",
+                "https://runtime.us-east-1.kiro.dev",
+                "https://management.us-east-1.kiro.dev",
+                "https://prod.us-east-1.auth.desktop.kiro.dev",
+                "https://runtime.eu-central-1.kiro.dev",
+                "https://management.eu-central-1.kiro.dev",
+                "https://prod.eu-central-1.auth.desktop.kiro.dev",
+                "https://oidc.us-east-1.amazonaws.com",
+                "https://oidc.us-east-2.amazonaws.com",
+                "https://oidc.us-west-1.amazonaws.com",
+                "https://oidc.us-west-2.amazonaws.com",
+                "https://oidc.eu-central-1.amazonaws.com",
+                "https://oidc.eu-central-2.amazonaws.com",
+                "https://oidc.eu-west-1.amazonaws.com",
+                "https://oidc.eu-west-2.amazonaws.com",
+                "https://oidc.eu-west-3.amazonaws.com",
+                "https://oidc.eu-north-1.amazonaws.com",
+                "https://oidc.eu-south-1.amazonaws.com",
+                "https://oidc.eu-south-2.amazonaws.com",
+                "https://oidc.ap-east-1.amazonaws.com",
+                "https://oidc.ap-south-1.amazonaws.com",
+                "https://oidc.ap-south-2.amazonaws.com",
+                "https://oidc.ap-southeast-1.amazonaws.com",
+                "https://oidc.ap-southeast-2.amazonaws.com",
+                "https://oidc.ap-southeast-3.amazonaws.com",
+                "https://oidc.ap-southeast-4.amazonaws.com",
+                "https://oidc.ap-northeast-1.amazonaws.com",
+                "https://oidc.ap-northeast-2.amazonaws.com",
+                "https://oidc.ap-northeast-3.amazonaws.com",
+                "https://oidc.ca-central-1.amazonaws.com",
+                "https://oidc.ca-west-1.amazonaws.com",
+                "https://oidc.sa-east-1.amazonaws.com",
+                "https://oidc.af-south-1.amazonaws.com",
+                "https://oidc.me-south-1.amazonaws.com",
+                "https://oidc.me-central-1.amazonaws.com",
+                "https://oidc.il-central-1.amazonaws.com"
+              ],
+              "secrets": [
+                "accessToken",
+                "refreshToken",
+                "clientId",
+                "clientSecret",
+                "accountData"
+              ],
+              "storage": true
+            },
+            "requires": [
+              "private-provider-services"
+            ],
+            "config": [
+              {
+                "key": "region",
+                "type": "select",
+                "label": "Pin Kiro API region",
+                "default": null,
+                "options": [
+                  "us-east-1",
+                  "eu-central-1"
+                ]
+              }
+            ],
+            "contributes": {
+              "providers": [
+                {
+                  "id": "kiro",
+                  "name": "Kiro",
+                  "regions": [
+                    "us-east-1",
+                    "eu-central-1"
+                  ],
+                  "plans": [
+                    "Free",
+                    "Pro",
+                    "Pro+",
+                    "Power",
+                    "Enterprise"
+                  ],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "portal",
+                      "label": "Kiro Google / GitHub browser sign-in",
+                      "kind": "browser",
+                      "resumable": false,
+                      "expiresInMs": 600000,
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {},
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "id": "builder-id",
+                      "label": "AWS Builder ID browser sign-in",
+                      "kind": "browser",
+                      "resumable": false,
+                      "expiresInMs": 600000,
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "region": {
+                            "type": "string",
+                            "enum": [
+                              "us-east-1",
+                              "us-east-2",
+                              "us-west-1",
+                              "us-west-2",
+                              "eu-central-1",
+                              "eu-central-2",
+                              "eu-west-1",
+                              "eu-west-2",
+                              "eu-west-3",
+                              "eu-north-1",
+                              "eu-south-1",
+                              "eu-south-2",
+                              "ap-east-1",
+                              "ap-south-1",
+                              "ap-south-2",
+                              "ap-southeast-1",
+                              "ap-southeast-2",
+                              "ap-southeast-3",
+                              "ap-southeast-4",
+                              "ap-northeast-1",
+                              "ap-northeast-2",
+                              "ap-northeast-3",
+                              "ca-central-1",
+                              "ca-west-1",
+                              "sa-east-1",
+                              "af-south-1",
+                              "me-south-1",
+                              "me-central-1",
+                              "il-central-1"
+                            ]
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "id": "identity-center",
+                      "label": "IAM Identity Center browser sign-in",
+                      "kind": "browser",
+                      "resumable": false,
+                      "expiresInMs": 600000,
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "startUrl": {
+                            "type": "string"
+                          },
+                          "region": {
+                            "type": "string",
+                            "enum": [
+                              "us-east-1",
+                              "us-east-2",
+                              "us-west-1",
+                              "us-west-2",
+                              "eu-central-1",
+                              "eu-central-2",
+                              "eu-west-1",
+                              "eu-west-2",
+                              "eu-west-3",
+                              "eu-north-1",
+                              "eu-south-1",
+                              "eu-south-2",
+                              "ap-east-1",
+                              "ap-south-1",
+                              "ap-south-2",
+                              "ap-southeast-1",
+                              "ap-southeast-2",
+                              "ap-southeast-3",
+                              "ap-southeast-4",
+                              "ap-northeast-1",
+                              "ap-northeast-2",
+                              "ap-northeast-3",
+                              "ca-central-1",
+                              "ca-west-1",
+                              "sa-east-1",
+                              "af-south-1",
+                              "me-south-1",
+                              "me-central-1",
+                              "il-central-1"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "startUrl",
+                          "region"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "id": "selected-import",
+                      "label": "Import an explicitly selected Kiro sign-in",
+                      "kind": "manual",
+                      "resumable": false,
+                      "expiresInMs": 600000,
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "selection": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "selection"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "id": "session-json",
+                      "label": "Import a supplied Kiro sign-in JSON",
+                      "kind": "manual",
+                      "resumable": false,
+                      "expiresInMs": 600000,
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "session": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "session"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "id": "api-key",
+                      "label": "Kiro API key",
+                      "kind": "manual",
+                      "resumable": false,
+                      "expiresInMs": 600000,
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "apiKey": {
+                            "type": "string"
+                          },
+                          "region": {
+                            "type": "string",
+                            "enum": [
+                              "us-east-1",
+                              "eu-central-1"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "apiKey"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  ],
+                  "actions": [],
+                  "evidence": {
+                    "version": "0.1.60",
+                    "source": "npm:@magpie-community/opencode-kiro-auth@0.1.60",
+                    "verifiedAt": null
+                  },
+                  "extensions": {
+                    "credentialImport": "explicit-selection-only",
+                    "regionalCredits": true
+                  }
+                }
+              ]
+            },
+            "changelog": [
+              "0.1.2 Validate session-json input and support formatted multi-line session JSON."
+            ],
+            "optionalCapabilities": []
+          },
+          "sdk": {
+            "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
+            "contract": "ofm-provider-api/3",
+            "lockSha256": "503782bc02fd334f54d4d8a44408a4e5ecdca2aa35a1aeb0938ee53843cfb433"
+          },
+          "dependencies": {
+            "lockPath": null,
+            "lockSha256": null,
+            "nodes": [],
+            "requirements": [],
+            "lock": null
+          },
+          "license": "MIT",
+          "licenseFiles": [
+            "LICENSE"
+          ],
+          "noticeFiles": [
+            "NOTICE"
+          ],
+          "files": [
+            {
+              "bytes": 1100,
+              "path": "LICENSE",
+              "role": "license",
+              "sha256": "defc18231c592ba07bcf7a49cc3ed5fc319c75174617f78fa39ead9622a56979",
+              "artifactPath": "kiro/0.1.2/files/LICENSE"
+            },
+            {
+              "bytes": 1233,
+              "path": "NOTICE",
+              "role": "notice",
+              "sha256": "a4790f0a1b4f3e9f83e44c1fff3ee35261f798b721c071a794c02ac49e7f086a",
+              "artifactPath": "kiro/0.1.2/files/NOTICE"
+            },
+            {
+              "bytes": 663,
+              "path": "SOURCE.json",
+              "role": "resource",
+              "sha256": "c3c37dbbbde253809c06c68c7691ebe9ce2993b6b013e5556eb8933db2871eec",
+              "artifactPath": "kiro/0.1.2/files/SOURCE.json"
+            },
+            {
+              "bytes": 665,
+              "path": "host-registration.json",
+              "role": "resource",
+              "sha256": "99a3b799677e4d650d6f466be9120bae84164ac1e9e460b08108958c75f043b0",
+              "artifactPath": "kiro/0.1.2/files/host-registration.json"
+            },
+            {
+              "bytes": 21887,
+              "path": "host.mjs",
+              "role": "resource",
+              "sha256": "17a539533f6bf740f1c52dbcf2d8430c032c005e536fed16beb5e3a627d4e3c8",
+              "artifactPath": "kiro/0.1.2/files/host.mjs"
+            },
+            {
+              "bytes": 485,
+              "path": "main.mjs",
+              "role": "resource",
+              "sha256": "46c990d06ca6718e3161193c550dbea1d467e3eb53aa75e104e6abf11b7ae9b8",
+              "artifactPath": "kiro/0.1.2/files/main.mjs"
+            },
+            {
+              "bytes": 382,
+              "path": "ofm-build.json",
+              "role": "metadata",
+              "sha256": "b7447766f9c7b1d1feab3d08f882f98a68d3b51dc18d74ca1bf0daf168edccc1",
+              "artifactPath": "kiro/0.1.2/files/ofm-build.json"
+            },
+            {
+              "bytes": 9053,
+              "path": "ofm-plugin.json",
+              "role": "metadata",
+              "sha256": "3836e5c915f62c4fc935e7a2e6a2ab8a8d8fef1c46b3f559041aca9867d6ae21",
+              "artifactPath": "kiro/0.1.2/files/ofm-plugin.json"
+            },
+            {
+              "bytes": 16438,
+              "path": "protocol.mjs",
+              "role": "resource",
+              "sha256": "ddc8f318061f9ad1a4dfedfc9ab2a0174c09105f015c12ae2905c7e96cf0a6f4",
+              "artifactPath": "kiro/0.1.2/files/protocol.mjs"
+            },
+            {
+              "bytes": 7987,
+              "path": "stream.mjs",
+              "role": "resource",
+              "sha256": "3c29be9bd92ef9759e6792863a2fb43e9dbd6bee7fed00e88816cfcdcb198281",
+              "artifactPath": "kiro/0.1.2/files/stream.mjs"
+            },
+            {
+              "bytes": 4847,
+              "path": "tests/c13-magpie-parity.test.mjs",
+              "role": "resource",
+              "sha256": "2c5fdf52e82aafa5e951095b22968ed3e248247866ca3e2f18cf92dc29953bcc",
+              "artifactPath": "kiro/0.1.2/files/tests/c13-magpie-parity.test.mjs"
+            },
+            {
+              "bytes": 14387,
+              "path": "tests/contract.test.mjs",
+              "role": "resource",
+              "sha256": "fd6c8784260e9aee7716fbaef77eee776e2f1a396db6e996d1e668f09a5e3c6d",
+              "artifactPath": "kiro/0.1.2/files/tests/contract.test.mjs"
+            }
+          ]
         }
       ]
     },
@@ -51094,6 +51517,230 @@
               "role": "resource",
               "sha256": "6aec1feab2c045325afa95d67a5cfa877be185a8d5df64e838f45442022a749f",
               "artifactPath": "middleware-hooks-mail-watch/0.1.0/files/tests/contract.test.mjs"
+            }
+          ]
+        },
+        {
+          "version": "0.1.1",
+          "artifactPath": "middleware-hooks-mail-watch/0.1.1",
+          "artifactDigest": "da7aec122b1523227cf9a0aa2dc753056d9c6a27c858be182c350c0f852cd4de",
+          "artifactDescriptor": {
+            "path": "middleware-hooks-mail-watch/0.1.1/artifact.json",
+            "bytes": 1918,
+            "sha256": "e3416c628e826abb5ebff5903aa25eab093e855216d1d8dfa1fdfba43e2ace57"
+          },
+          "runtimeContentSha256": "0b014c985c956cd0925360dde4e667a955f0cdcd38bd9d29081e2e0f2b2ee714",
+          "manifestSchemaVersion": 3,
+          "manifest": {
+            "schemaVersion": 3,
+            "providerApi": 3,
+            "apiVersion": "3.0.0",
+            "id": "middleware-hooks-mail-watch",
+            "version": "0.1.1",
+            "kind": "enhancement",
+            "name": "Mail Watch",
+            "description": "Independent local API3 Mail Watch hooks. Delivery requires an unconnected trusted host port; this package does not send on its own.",
+            "author": "OFM Extensions maintainers",
+            "license": "MIT",
+            "main": "main.mjs",
+            "files": [
+              "ofm-plugin.json",
+              "ofm-build.json",
+              "main.mjs",
+              "protocol.mjs",
+              "host.mjs",
+              "source.json",
+              "LICENSE",
+              "NOTICE.md",
+              "tests/contract.test.mjs"
+            ],
+            "permissions": {
+              "network": [],
+              "secrets": [],
+              "storage": false
+            },
+            "requires": [],
+            "optionalCapabilities": [],
+            "provides": [],
+            "platforms": [],
+            "runtimeDependencies": [],
+            "config": [
+              {
+                "key": "to",
+                "type": "text",
+                "label": "to",
+                "default": "[]"
+              },
+              {
+                "key": "watch",
+                "type": "text",
+                "label": "watch",
+                "default": "{}"
+              },
+              {
+                "key": "cooldownMinutes",
+                "type": "text",
+                "label": "cooldownMinutes",
+                "default": "{}"
+              },
+              {
+                "key": "maxMailsPerHour",
+                "type": "number",
+                "label": "maxMailsPerHour",
+                "default": 20
+              },
+              {
+                "key": "subject",
+                "type": "text",
+                "label": "subject",
+                "default": "[OFM] {{kind}} {{provider}}"
+              },
+              {
+                "key": "body",
+                "type": "text",
+                "label": "body",
+                "default": "{{detail}}"
+              },
+              {
+                "key": "reportHours",
+                "type": "number",
+                "label": "reportHours",
+                "default": 0
+              }
+            ],
+            "contributes": {
+              "enhancements": [
+                {
+                  "id": "watch",
+                  "event": "response",
+                  "priority": 0,
+                  "errorPolicy": "fail-open",
+                  "cancellable": false
+                },
+                {
+                  "id": "release",
+                  "event": "session-end",
+                  "priority": 0,
+                  "errorPolicy": "fail-open",
+                  "cancellable": false
+                }
+              ]
+            },
+            "summary": "Independent local Mail Watch implementation. Production wiring NOT_CONNECTED; real upstream NOT_RUN.",
+            "tags": [
+              "middleware",
+              "enhancement",
+              "local"
+            ],
+            "changelog": [
+              "0.1.1 Do not start per-kind cooldown when an alert is suppressed by the hourly mail cap.",
+              "0.1.0 Independent API3 hooks with bounded JSON validation, scoped cleanup and child-process VM tests."
+            ],
+            "extensions": {
+              "taskId": "X053",
+              "hookPhases": {
+                "watch": [
+                  "response",
+                  "stream",
+                  "cleanup"
+                ],
+                "release": [
+                  "event",
+                  "cleanup"
+                ]
+              },
+              "hookTimeouts": {
+                "watch": 1000,
+                "release": 1000
+              },
+              "acceptance": {
+                "realUpstream": "NOT_RUN",
+                "productionRegistration": "NOT_CONNECTED"
+              }
+            }
+          },
+          "sdk": {
+            "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
+            "contract": "ofm-provider-api/3",
+            "lockSha256": "503782bc02fd334f54d4d8a44408a4e5ecdca2aa35a1aeb0938ee53843cfb433"
+          },
+          "dependencies": {
+            "lockPath": null,
+            "lockSha256": null,
+            "nodes": [],
+            "requirements": [],
+            "lock": null
+          },
+          "license": "MIT",
+          "licenseFiles": [
+            "LICENSE"
+          ],
+          "noticeFiles": [
+            "NOTICE.md"
+          ],
+          "files": [
+            {
+              "bytes": 1084,
+              "path": "LICENSE",
+              "role": "license",
+              "sha256": "e3b9cd74de796dce48cbf86a90a77f53e416c932aaad960ce5f7d439470da7c2",
+              "artifactPath": "middleware-hooks-mail-watch/0.1.1/files/LICENSE"
+            },
+            {
+              "bytes": 2744,
+              "path": "NOTICE.md",
+              "role": "notice",
+              "sha256": "579fa9f53b2975a1de6d297b9673c9f96fe5a011c5122b4976de75d5e40eafda",
+              "artifactPath": "middleware-hooks-mail-watch/0.1.1/files/NOTICE.md"
+            },
+            {
+              "bytes": 950,
+              "path": "host.mjs",
+              "role": "resource",
+              "sha256": "50e63294374d613bbfdd484ac0dfddeed218020ce9c07689fd0a4ef533fa9133",
+              "artifactPath": "middleware-hooks-mail-watch/0.1.1/files/host.mjs"
+            },
+            {
+              "bytes": 378,
+              "path": "main.mjs",
+              "role": "resource",
+              "sha256": "b788b4b63c8a0b399368a8f292a626b8811e20eb488e3df9fade277de647e881",
+              "artifactPath": "middleware-hooks-mail-watch/0.1.1/files/main.mjs"
+            },
+            {
+              "bytes": 300,
+              "path": "ofm-build.json",
+              "role": "metadata",
+              "sha256": "1d88e97c4263d4e39cb434558c2a04e014ddba4163faf47823a3c3096e979de9",
+              "artifactPath": "middleware-hooks-mail-watch/0.1.1/files/ofm-build.json"
+            },
+            {
+              "bytes": 2802,
+              "path": "ofm-plugin.json",
+              "role": "metadata",
+              "sha256": "d7a93e4d7fd80713ec4e2a2064baffca425aa3615e9617ddf2672e093c57939d",
+              "artifactPath": "middleware-hooks-mail-watch/0.1.1/files/ofm-plugin.json"
+            },
+            {
+              "bytes": 16096,
+              "path": "protocol.mjs",
+              "role": "resource",
+              "sha256": "a75edcf6199f2c34609be0a815e0d9834d786ca0699f5339a2e00a0144dfef98",
+              "artifactPath": "middleware-hooks-mail-watch/0.1.1/files/protocol.mjs"
+            },
+            {
+              "bytes": 5287,
+              "path": "source.json",
+              "role": "resource",
+              "sha256": "4235fc371af2bb92a68a4898bcec38092d5c56a4d726000ab1ba2831a88fbecd",
+              "artifactPath": "middleware-hooks-mail-watch/0.1.1/files/source.json"
+            },
+            {
+              "bytes": 23761,
+              "path": "tests/contract.test.mjs",
+              "role": "resource",
+              "sha256": "19186e705902953a319a8ab98176463e2b3d7adf605e76ea461828870ae45bfb",
+              "artifactPath": "middleware-hooks-mail-watch/0.1.1/files/tests/contract.test.mjs"
             }
           ]
         }
@@ -70038,6 +70685,215 @@
               "artifactPath": "page-free-tokens/0.1.0/files/tests/fixtures.json"
             }
           ]
+        },
+        {
+          "version": "0.1.1",
+          "artifactPath": "page-free-tokens/0.1.1",
+          "artifactDigest": "9c8c889cee2cad2c94a0ff4a655c1f46483ee300f241af5d542e4ffc2545b8d8",
+          "artifactDescriptor": {
+            "path": "page-free-tokens/0.1.1/artifact.json",
+            "bytes": 2701,
+            "sha256": "db45687b079853a454cb640fea6b5a778b7cbdde43519df448c25f0a3367717f"
+          },
+          "runtimeContentSha256": "d1750665843f902429f7b1f91da3fd4c8b243a2b61f6ad571a89a4b1fb8f04e1",
+          "manifestSchemaVersion": 3,
+          "manifest": {
+            "schemaVersion": 3,
+            "providerApi": 3,
+            "id": "page-free-tokens",
+            "version": "0.1.1",
+            "kind": "page",
+            "name": "Token 羊毛",
+            "description": "Official-provider token offers from a host-authorized snapshot, grouped into configured, setup-needed or no plugin, with explicit unknown state and AIHOT attribution.",
+            "author": "OFM Extensions maintainers",
+            "license": "MIT",
+            "main": "main.mjs",
+            "files": [
+              "main.mjs",
+              "protocol.mjs",
+              "rpc.mjs",
+              "host.mjs",
+              "page/index.html",
+              "page/page.css",
+              "page/page.mjs",
+              "page/view.mjs",
+              "source.json",
+              "LICENSE",
+              "NOTICE.md"
+            ],
+            "permissions": {
+              "network": [],
+              "secrets": [],
+              "storage": false
+            },
+            "requires": [
+              "private-provider-services"
+            ],
+            "contributes": {
+              "pages": [
+                {
+                  "id": "free-tokens",
+                  "title": "Token 羊毛",
+                  "entry": "page/index.html",
+                  "rpcMethods": [
+                    "deals.query"
+                  ],
+                  "csp": {
+                    "connectSrc": [
+                      "'none'"
+                    ],
+                    "scriptSrc": [
+                      "'self'"
+                    ]
+                  }
+                }
+              ]
+            },
+            "summary": "Official-provider token offers from a host-authorized snapshot, grouped into configured, setup-needed or no plugin, with explicit unknown state and AIHOT attribution.",
+            "tags": [
+              "page",
+              "owner-rpc",
+              "free-tokens"
+            ],
+            "changelog": [
+              "0.1.1 Reject explicit null RPC input instead of widening it to an empty object.",
+              "Independent API3 page; actual product integration NOT_CONNECTED."
+            ],
+            "extensions": {
+              "sourcePackage": "@magpie-community/page-free-tokens",
+              "ownerOnly": true,
+              "hostPort": "freeTokensReadModel",
+              "integration": "NOT_CONNECTED"
+            },
+            "optionalCapabilities": [],
+            "config": []
+          },
+          "sdk": {
+            "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
+            "contract": "ofm-provider-api/3",
+            "lockSha256": "503782bc02fd334f54d4d8a44408a4e5ecdca2aa35a1aeb0938ee53843cfb433"
+          },
+          "dependencies": {
+            "lockPath": null,
+            "lockSha256": null,
+            "nodes": [],
+            "requirements": [],
+            "lock": null
+          },
+          "license": "MIT",
+          "licenseFiles": [
+            "LICENSE"
+          ],
+          "noticeFiles": [
+            "NOTICE.md"
+          ],
+          "files": [
+            {
+              "bytes": 1084,
+              "path": "LICENSE",
+              "role": "license",
+              "sha256": "e3b9cd74de796dce48cbf86a90a77f53e416c932aaad960ce5f7d439470da7c2",
+              "artifactPath": "page-free-tokens/0.1.1/files/LICENSE"
+            },
+            {
+              "bytes": 2533,
+              "path": "NOTICE.md",
+              "role": "notice",
+              "sha256": "ab4febe14484cdab6e588e4d4b6a14bd9663bc3251006292097f0784b3b0351c",
+              "artifactPath": "page-free-tokens/0.1.1/files/NOTICE.md"
+            },
+            {
+              "bytes": 188,
+              "path": "host.mjs",
+              "role": "resource",
+              "sha256": "1513bc2e59109b6ecb9c2a1d44773f2e4b2b46ac925573bcf72272ac546d2689",
+              "artifactPath": "page-free-tokens/0.1.1/files/host.mjs"
+            },
+            {
+              "bytes": 531,
+              "path": "main.mjs",
+              "role": "resource",
+              "sha256": "01c343517a5346ebce106edff1ea3d8d387a1d36ff52a9b4da2c720e40e8f834",
+              "artifactPath": "page-free-tokens/0.1.1/files/main.mjs"
+            },
+            {
+              "bytes": 427,
+              "path": "ofm-build.json",
+              "role": "metadata",
+              "sha256": "7c0b92e1b736875bfb40912e55015fb6896834e81656b0f38dd569501314aa40",
+              "artifactPath": "page-free-tokens/0.1.1/files/ofm-build.json"
+            },
+            {
+              "bytes": 1736,
+              "path": "ofm-plugin.json",
+              "role": "metadata",
+              "sha256": "78988afe973f2c3424abfa5e39cd497a95ef1981bbbc4be898d95671c8524651",
+              "artifactPath": "page-free-tokens/0.1.1/files/ofm-plugin.json"
+            },
+            {
+              "bytes": 1125,
+              "path": "page/index.html",
+              "role": "resource",
+              "sha256": "e046a29189a1db391be73d227612e9139afe634fb5410f9b93f859a84b36d634",
+              "artifactPath": "page-free-tokens/0.1.1/files/page/index.html"
+            },
+            {
+              "bytes": 4929,
+              "path": "page/page.css",
+              "role": "resource",
+              "sha256": "487414d0a3e05bbc3a60517aa59f3c1d83f05fef6705e8fd5858bdce024e9306",
+              "artifactPath": "page-free-tokens/0.1.1/files/page/page.css"
+            },
+            {
+              "bytes": 1872,
+              "path": "page/page.mjs",
+              "role": "resource",
+              "sha256": "1e42002d586ad6301a3f84253ae71cd8a93e41e380ed0db68b8daa606522c18e",
+              "artifactPath": "page-free-tokens/0.1.1/files/page/page.mjs"
+            },
+            {
+              "bytes": 6809,
+              "path": "page/view.mjs",
+              "role": "resource",
+              "sha256": "079803e572d9854e3af69d94f6914e01740098226e2ca6104c9c325207337e8c",
+              "artifactPath": "page-free-tokens/0.1.1/files/page/view.mjs"
+            },
+            {
+              "bytes": 2928,
+              "path": "protocol.mjs",
+              "role": "resource",
+              "sha256": "9a30193c213b3d6a937da56f6a2da225f6602d4f8304d93105054acfd238640a",
+              "artifactPath": "page-free-tokens/0.1.1/files/protocol.mjs"
+            },
+            {
+              "bytes": 6967,
+              "path": "rpc.mjs",
+              "role": "resource",
+              "sha256": "c1ec999f0e0adc22d5d9d26e6cec282f4770a8ba8938c4e652bfab12b6f79909",
+              "artifactPath": "page-free-tokens/0.1.1/files/rpc.mjs"
+            },
+            {
+              "bytes": 3609,
+              "path": "source.json",
+              "role": "resource",
+              "sha256": "53ddfa4af860967f057e34babce9520945b119af1b06fce7a6ed4cddd2d57ab1",
+              "artifactPath": "page-free-tokens/0.1.1/files/source.json"
+            },
+            {
+              "bytes": 18974,
+              "path": "tests/contract.test.mjs",
+              "role": "resource",
+              "sha256": "55b0ec94266eb13e8180c6d534f0e77fb5fcfcea7f8bfb0916f93bb257174e96",
+              "artifactPath": "page-free-tokens/0.1.1/files/tests/contract.test.mjs"
+            },
+            {
+              "bytes": 10125,
+              "path": "tests/fixtures.json",
+              "role": "resource",
+              "sha256": "1e7621a59d2ad05aeadd69751041ec7f12f782d38bdcf68b1709dd76e7c69c5c",
+              "artifactPath": "page-free-tokens/0.1.1/files/tests/fixtures.json"
+            }
+          ]
         }
       ]
     },
@@ -70251,6 +71107,215 @@
               "artifactPath": "page-harnessweight/0.1.0/files/tests/fixtures.json"
             }
           ]
+        },
+        {
+          "version": "0.1.1",
+          "artifactPath": "page-harnessweight/0.1.1",
+          "artifactDigest": "420272edfc145d8447d24bc37e34cbb66e84cb82729582c85ac9e05318eb65f6",
+          "artifactDescriptor": {
+            "path": "page-harnessweight/0.1.1/artifact.json",
+            "bytes": 2702,
+            "sha256": "9787479a0b4fec03e044c989d639e8e05b19c23d3ff3866b1ba4e1e1becd1e75"
+          },
+          "runtimeContentSha256": "c394a4201a489239d3f593bf6b3c24c9da9c2d00220c0e31742c01817c2ea5f6",
+          "manifestSchemaVersion": 3,
+          "manifest": {
+            "schemaVersion": 3,
+            "providerApi": 3,
+            "id": "page-harnessweight",
+            "version": "0.1.1",
+            "kind": "page",
+            "name": "HarnessWeight",
+            "description": "Owner-only Agent comparison: input/cache, failure rate, median latency, in-flight status and explicitly estimated tool-definition tokens, without a request hook.",
+            "author": "OFM Extensions maintainers",
+            "license": "MIT",
+            "main": "main.mjs",
+            "files": [
+              "main.mjs",
+              "protocol.mjs",
+              "rpc.mjs",
+              "host.mjs",
+              "page/index.html",
+              "page/page.css",
+              "page/page.mjs",
+              "page/view.mjs",
+              "source.json",
+              "LICENSE",
+              "NOTICE.md"
+            ],
+            "permissions": {
+              "network": [],
+              "secrets": [],
+              "storage": false
+            },
+            "requires": [
+              "private-provider-services"
+            ],
+            "contributes": {
+              "pages": [
+                {
+                  "id": "harnessweight",
+                  "title": "HarnessWeight",
+                  "entry": "page/index.html",
+                  "rpcMethods": [
+                    "harness.query"
+                  ],
+                  "csp": {
+                    "connectSrc": [
+                      "'none'"
+                    ],
+                    "scriptSrc": [
+                      "'self'"
+                    ]
+                  }
+                }
+              ]
+            },
+            "summary": "Owner-only Agent comparison: input/cache, failure rate, median latency, in-flight status and explicitly estimated tool-definition tokens, without a request hook.",
+            "tags": [
+              "page",
+              "owner-rpc",
+              "harnessweight"
+            ],
+            "changelog": [
+              "0.1.1 Reject explicit null RPC input instead of widening it to an empty object.",
+              "Independent API3 page; actual product integration NOT_CONNECTED."
+            ],
+            "extensions": {
+              "sourcePackage": "@magpie-community/page-harnessweight",
+              "ownerOnly": true,
+              "hostPort": "harnessReadModel",
+              "integration": "NOT_CONNECTED"
+            },
+            "optionalCapabilities": [],
+            "config": []
+          },
+          "sdk": {
+            "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
+            "contract": "ofm-provider-api/3",
+            "lockSha256": "503782bc02fd334f54d4d8a44408a4e5ecdca2aa35a1aeb0938ee53843cfb433"
+          },
+          "dependencies": {
+            "lockPath": null,
+            "lockSha256": null,
+            "nodes": [],
+            "requirements": [],
+            "lock": null
+          },
+          "license": "MIT",
+          "licenseFiles": [
+            "LICENSE"
+          ],
+          "noticeFiles": [
+            "NOTICE.md"
+          ],
+          "files": [
+            {
+              "bytes": 1084,
+              "path": "LICENSE",
+              "role": "license",
+              "sha256": "e3b9cd74de796dce48cbf86a90a77f53e416c932aaad960ce5f7d439470da7c2",
+              "artifactPath": "page-harnessweight/0.1.1/files/LICENSE"
+            },
+            {
+              "bytes": 2432,
+              "path": "NOTICE.md",
+              "role": "notice",
+              "sha256": "b7d00caaf4d5c233985f3612912f8eec1ab9f55e2bef14ccec4957b78d405423",
+              "artifactPath": "page-harnessweight/0.1.1/files/NOTICE.md"
+            },
+            {
+              "bytes": 191,
+              "path": "host.mjs",
+              "role": "resource",
+              "sha256": "0043544ed03c035e5ab74d98715daf70f4bc4abbfa7f3a7a53d887ac834cb70a",
+              "artifactPath": "page-harnessweight/0.1.1/files/host.mjs"
+            },
+            {
+              "bytes": 531,
+              "path": "main.mjs",
+              "role": "resource",
+              "sha256": "01c343517a5346ebce106edff1ea3d8d387a1d36ff52a9b4da2c720e40e8f834",
+              "artifactPath": "page-harnessweight/0.1.1/files/main.mjs"
+            },
+            {
+              "bytes": 427,
+              "path": "ofm-build.json",
+              "role": "metadata",
+              "sha256": "7c0b92e1b736875bfb40912e55015fb6896834e81656b0f38dd569501314aa40",
+              "artifactPath": "page-harnessweight/0.1.1/files/ofm-build.json"
+            },
+            {
+              "bytes": 1735,
+              "path": "ofm-plugin.json",
+              "role": "metadata",
+              "sha256": "e5e92093353f07503eed7e36b1499b7349c8924c96cfc944609e6c91feca4cf9",
+              "artifactPath": "page-harnessweight/0.1.1/files/ofm-plugin.json"
+            },
+            {
+              "bytes": 1290,
+              "path": "page/index.html",
+              "role": "resource",
+              "sha256": "8b15798bb769f7625eba62f36ae07554293fb8e5d0018b44c02f9bf28cfd7e2f",
+              "artifactPath": "page-harnessweight/0.1.1/files/page/index.html"
+            },
+            {
+              "bytes": 4929,
+              "path": "page/page.css",
+              "role": "resource",
+              "sha256": "487414d0a3e05bbc3a60517aa59f3c1d83f05fef6705e8fd5858bdce024e9306",
+              "artifactPath": "page-harnessweight/0.1.1/files/page/page.css"
+            },
+            {
+              "bytes": 1120,
+              "path": "page/page.mjs",
+              "role": "resource",
+              "sha256": "8ea7b44403f6af7f917b8a676002bd1ec3ad73e1f50ce964859c8132eeb2a705",
+              "artifactPath": "page-harnessweight/0.1.1/files/page/page.mjs"
+            },
+            {
+              "bytes": 6809,
+              "path": "page/view.mjs",
+              "role": "resource",
+              "sha256": "079803e572d9854e3af69d94f6914e01740098226e2ca6104c9c325207337e8c",
+              "artifactPath": "page-harnessweight/0.1.1/files/page/view.mjs"
+            },
+            {
+              "bytes": 3134,
+              "path": "protocol.mjs",
+              "role": "resource",
+              "sha256": "f95f4d9bea59f1b5c6c5de667e92728574dae184dafa618ebd3be3584b38a67e",
+              "artifactPath": "page-harnessweight/0.1.1/files/protocol.mjs"
+            },
+            {
+              "bytes": 6967,
+              "path": "rpc.mjs",
+              "role": "resource",
+              "sha256": "c1ec999f0e0adc22d5d9d26e6cec282f4770a8ba8938c4e652bfab12b6f79909",
+              "artifactPath": "page-harnessweight/0.1.1/files/rpc.mjs"
+            },
+            {
+              "bytes": 3329,
+              "path": "source.json",
+              "role": "resource",
+              "sha256": "594405ade89cc52f310ee63a11d38f9d766d6d6e216b6fec388ecda08d6b03f8",
+              "artifactPath": "page-harnessweight/0.1.1/files/source.json"
+            },
+            {
+              "bytes": 18974,
+              "path": "tests/contract.test.mjs",
+              "role": "resource",
+              "sha256": "55b0ec94266eb13e8180c6d534f0e77fb5fcfcea7f8bfb0916f93bb257174e96",
+              "artifactPath": "page-harnessweight/0.1.1/files/tests/contract.test.mjs"
+            },
+            {
+              "bytes": 4867,
+              "path": "tests/fixtures.json",
+              "role": "resource",
+              "sha256": "8d3ee74234ae4fd31a712eaa5753f47545b481f76611caf79b0fbd4328928b98",
+              "artifactPath": "page-harnessweight/0.1.1/files/tests/fixtures.json"
+            }
+          ]
         }
       ]
     },
@@ -70462,6 +71527,215 @@
               "role": "resource",
               "sha256": "c28edd61a1bdd7254f19bf15c209042277c802194cbe4dd0c32924e4f3e71d36",
               "artifactPath": "page-model-quota/0.1.0/files/tests/fixtures.json"
+            }
+          ]
+        },
+        {
+          "version": "0.1.1",
+          "artifactPath": "page-model-quota/0.1.1",
+          "artifactDigest": "2dbd7b4ce3a660ca7ce3e4b25c39cd6cf2f902613f87de15905dc8a50de6d473",
+          "artifactDescriptor": {
+            "path": "page-model-quota/0.1.1/artifact.json",
+            "bytes": 2701,
+            "sha256": "adab234639c685487e9298e793c952ee5f42a4cf3aa832660236ab8868ac6b6c"
+          },
+          "runtimeContentSha256": "08d09cfd1d679afcc0e4aa1379614b588a4348d51a9606fc22459c236c7bdcb7",
+          "manifestSchemaVersion": 3,
+          "manifest": {
+            "schemaVersion": 3,
+            "providerApi": 3,
+            "id": "page-model-quota",
+            "version": "0.1.1",
+            "kind": "page",
+            "name": "模型剩余额度",
+            "description": "Independent historical token allowance estimator: minimum five-call rounds, median calibration, longest nested rate window, aggregate-credit replacement and exact account identity.",
+            "author": "OFM Extensions maintainers",
+            "license": "MIT",
+            "main": "main.mjs",
+            "files": [
+              "main.mjs",
+              "protocol.mjs",
+              "rpc.mjs",
+              "host.mjs",
+              "page/index.html",
+              "page/page.css",
+              "page/page.mjs",
+              "page/view.mjs",
+              "source.json",
+              "LICENSE",
+              "NOTICE.md"
+            ],
+            "permissions": {
+              "network": [],
+              "secrets": [],
+              "storage": false
+            },
+            "requires": [
+              "private-provider-services"
+            ],
+            "contributes": {
+              "pages": [
+                {
+                  "id": "model-quota",
+                  "title": "模型剩余额度",
+                  "entry": "page/index.html",
+                  "rpcMethods": [
+                    "quota.query"
+                  ],
+                  "csp": {
+                    "connectSrc": [
+                      "'none'"
+                    ],
+                    "scriptSrc": [
+                      "'self'"
+                    ]
+                  }
+                }
+              ]
+            },
+            "summary": "Independent historical token allowance estimator: minimum five-call rounds, median calibration, longest nested rate window, aggregate-credit replacement and exact account identity.",
+            "tags": [
+              "page",
+              "owner-rpc",
+              "model-quota"
+            ],
+            "changelog": [
+              "0.1.1 Reject explicit null RPC input instead of widening it to an empty object.",
+              "Independent API3 page; actual product integration NOT_CONNECTED."
+            ],
+            "extensions": {
+              "sourcePackage": "@magpie-community/page-model-quota",
+              "ownerOnly": true,
+              "hostPort": "quotaReadModel",
+              "integration": "NOT_CONNECTED"
+            },
+            "optionalCapabilities": [],
+            "config": []
+          },
+          "sdk": {
+            "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
+            "contract": "ofm-provider-api/3",
+            "lockSha256": "503782bc02fd334f54d4d8a44408a4e5ecdca2aa35a1aeb0938ee53843cfb433"
+          },
+          "dependencies": {
+            "lockPath": null,
+            "lockSha256": null,
+            "nodes": [],
+            "requirements": [],
+            "lock": null
+          },
+          "license": "MIT",
+          "licenseFiles": [
+            "LICENSE"
+          ],
+          "noticeFiles": [
+            "NOTICE.md"
+          ],
+          "files": [
+            {
+              "bytes": 1084,
+              "path": "LICENSE",
+              "role": "license",
+              "sha256": "e3b9cd74de796dce48cbf86a90a77f53e416c932aaad960ce5f7d439470da7c2",
+              "artifactPath": "page-model-quota/0.1.1/files/LICENSE"
+            },
+            {
+              "bytes": 2650,
+              "path": "NOTICE.md",
+              "role": "notice",
+              "sha256": "a1dfbd35b0a28f3f2dee928b2e851738d72fbd19529cdfac1ac71b70e32a794c",
+              "artifactPath": "page-model-quota/0.1.1/files/NOTICE.md"
+            },
+            {
+              "bytes": 188,
+              "path": "host.mjs",
+              "role": "resource",
+              "sha256": "b2be01d0b7f167771c2d13f8917ae1bf1fcc29e7d4650edcf9aa5f7dc0a1d9f5",
+              "artifactPath": "page-model-quota/0.1.1/files/host.mjs"
+            },
+            {
+              "bytes": 531,
+              "path": "main.mjs",
+              "role": "resource",
+              "sha256": "01c343517a5346ebce106edff1ea3d8d387a1d36ff52a9b4da2c720e40e8f834",
+              "artifactPath": "page-model-quota/0.1.1/files/main.mjs"
+            },
+            {
+              "bytes": 427,
+              "path": "ofm-build.json",
+              "role": "metadata",
+              "sha256": "7c0b92e1b736875bfb40912e55015fb6896834e81656b0f38dd569501314aa40",
+              "artifactPath": "page-model-quota/0.1.1/files/ofm-build.json"
+            },
+            {
+              "bytes": 1771,
+              "path": "ofm-plugin.json",
+              "role": "metadata",
+              "sha256": "7240673176b8ae173a66996a25aad224d624400364b5ddb7ef33de65bb4fbf38",
+              "artifactPath": "page-model-quota/0.1.1/files/ofm-plugin.json"
+            },
+            {
+              "bytes": 1190,
+              "path": "page/index.html",
+              "role": "resource",
+              "sha256": "24d0ebc71042ca8bdd33ed1dce3df8e02908b0c29b157dcf57d2b2d814946460",
+              "artifactPath": "page-model-quota/0.1.1/files/page/index.html"
+            },
+            {
+              "bytes": 4929,
+              "path": "page/page.css",
+              "role": "resource",
+              "sha256": "487414d0a3e05bbc3a60517aa59f3c1d83f05fef6705e8fd5858bdce024e9306",
+              "artifactPath": "page-model-quota/0.1.1/files/page/page.css"
+            },
+            {
+              "bytes": 1440,
+              "path": "page/page.mjs",
+              "role": "resource",
+              "sha256": "2caf840a735fc00bc315da2d8cbcddde34f902fde7c423fc2d9a8c31a22a53ff",
+              "artifactPath": "page-model-quota/0.1.1/files/page/page.mjs"
+            },
+            {
+              "bytes": 6809,
+              "path": "page/view.mjs",
+              "role": "resource",
+              "sha256": "079803e572d9854e3af69d94f6914e01740098226e2ca6104c9c325207337e8c",
+              "artifactPath": "page-model-quota/0.1.1/files/page/view.mjs"
+            },
+            {
+              "bytes": 5502,
+              "path": "protocol.mjs",
+              "role": "resource",
+              "sha256": "9de25f9ddd2fa81291ee88022c3f5c030e8c9ba627f301e7ec5a7e29d9249c42",
+              "artifactPath": "page-model-quota/0.1.1/files/protocol.mjs"
+            },
+            {
+              "bytes": 6967,
+              "path": "rpc.mjs",
+              "role": "resource",
+              "sha256": "c1ec999f0e0adc22d5d9d26e6cec282f4770a8ba8938c4e652bfab12b6f79909",
+              "artifactPath": "page-model-quota/0.1.1/files/rpc.mjs"
+            },
+            {
+              "bytes": 3546,
+              "path": "source.json",
+              "role": "resource",
+              "sha256": "6fbf415fbb9b6bbc38afcfdf094033f0ffa1115d20db2169ff74d9b04ea2a994",
+              "artifactPath": "page-model-quota/0.1.1/files/source.json"
+            },
+            {
+              "bytes": 18974,
+              "path": "tests/contract.test.mjs",
+              "role": "resource",
+              "sha256": "55b0ec94266eb13e8180c6d534f0e77fb5fcfcea7f8bfb0916f93bb257174e96",
+              "artifactPath": "page-model-quota/0.1.1/files/tests/contract.test.mjs"
+            },
+            {
+              "bytes": 10850,
+              "path": "tests/fixtures.json",
+              "role": "resource",
+              "sha256": "c28edd61a1bdd7254f19bf15c209042277c802194cbe4dd0c32924e4f3e71d36",
+              "artifactPath": "page-model-quota/0.1.1/files/tests/fixtures.json"
             }
           ]
         }
@@ -70874,6 +72148,215 @@
               "role": "resource",
               "sha256": "5098fd61085efebb6677176f20225c09df6f42f011b8999dd29a1c313e5d900e",
               "artifactPath": "page-usage-board/0.1.0/files/tests/fixtures.json"
+            }
+          ]
+        },
+        {
+          "version": "0.1.1",
+          "artifactPath": "page-usage-board/0.1.1",
+          "artifactDigest": "8929fcbd7438bd3b8280a3f2ad16014892665a1f6eed3e2e9514143420de2ae6",
+          "artifactDescriptor": {
+            "path": "page-usage-board/0.1.1/artifact.json",
+            "bytes": 2700,
+            "sha256": "159bed80228b6f69a2ae39e6b414e4d6a80be0f402dad62613c4988069567c2a"
+          },
+          "runtimeContentSha256": "488105a0b6a86dee6f166a98c66d8187a166de58407a18bc016b3858ba55d6c8",
+          "manifestSchemaVersion": 3,
+          "manifest": {
+            "schemaVersion": 3,
+            "providerApi": 3,
+            "id": "page-usage-board",
+            "version": "0.1.1",
+            "kind": "page",
+            "name": "用量看板",
+            "description": "Owner-only quota expiry cards, daily and 24-hour token/cache charts and provider totals, keeping gateway accounting separate from optional remote attribution.",
+            "author": "OFM Extensions maintainers",
+            "license": "MIT",
+            "main": "main.mjs",
+            "files": [
+              "main.mjs",
+              "protocol.mjs",
+              "rpc.mjs",
+              "host.mjs",
+              "page/index.html",
+              "page/page.css",
+              "page/page.mjs",
+              "page/view.mjs",
+              "source.json",
+              "LICENSE",
+              "NOTICE.md"
+            ],
+            "permissions": {
+              "network": [],
+              "secrets": [],
+              "storage": false
+            },
+            "requires": [
+              "private-provider-services"
+            ],
+            "contributes": {
+              "pages": [
+                {
+                  "id": "usage-board",
+                  "title": "用量看板",
+                  "entry": "page/index.html",
+                  "rpcMethods": [
+                    "board.query"
+                  ],
+                  "csp": {
+                    "connectSrc": [
+                      "'none'"
+                    ],
+                    "scriptSrc": [
+                      "'self'"
+                    ]
+                  }
+                }
+              ]
+            },
+            "summary": "Owner-only quota expiry cards, daily and 24-hour token/cache charts and provider totals, keeping gateway accounting separate from optional remote attribution.",
+            "tags": [
+              "page",
+              "owner-rpc",
+              "usage-board"
+            ],
+            "changelog": [
+              "0.1.1 Reject explicit null RPC input instead of widening it to an empty object.",
+              "Independent API3 page; actual product integration NOT_CONNECTED."
+            ],
+            "extensions": {
+              "sourcePackage": "@magpie-community/page-usage-board",
+              "ownerOnly": true,
+              "hostPort": "usageBoardReadModel",
+              "integration": "NOT_CONNECTED"
+            },
+            "optionalCapabilities": [],
+            "config": []
+          },
+          "sdk": {
+            "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
+            "contract": "ofm-provider-api/3",
+            "lockSha256": "503782bc02fd334f54d4d8a44408a4e5ecdca2aa35a1aeb0938ee53843cfb433"
+          },
+          "dependencies": {
+            "lockPath": null,
+            "lockSha256": null,
+            "nodes": [],
+            "requirements": [],
+            "lock": null
+          },
+          "license": "MIT",
+          "licenseFiles": [
+            "LICENSE"
+          ],
+          "noticeFiles": [
+            "NOTICE.md"
+          ],
+          "files": [
+            {
+              "bytes": 1084,
+              "path": "LICENSE",
+              "role": "license",
+              "sha256": "e3b9cd74de796dce48cbf86a90a77f53e416c932aaad960ce5f7d439470da7c2",
+              "artifactPath": "page-usage-board/0.1.1/files/LICENSE"
+            },
+            {
+              "bytes": 2619,
+              "path": "NOTICE.md",
+              "role": "notice",
+              "sha256": "b026d98ecd2d28a589e362d2736692569617b02ab761189c7ec14a71cdb72525",
+              "artifactPath": "page-usage-board/0.1.1/files/NOTICE.md"
+            },
+            {
+              "bytes": 188,
+              "path": "host.mjs",
+              "role": "resource",
+              "sha256": "78cd31def475a35a6697f9837108e1ae2471b6c4edf7b35f2e4f94709d557aae",
+              "artifactPath": "page-usage-board/0.1.1/files/host.mjs"
+            },
+            {
+              "bytes": 531,
+              "path": "main.mjs",
+              "role": "resource",
+              "sha256": "01c343517a5346ebce106edff1ea3d8d387a1d36ff52a9b4da2c720e40e8f834",
+              "artifactPath": "page-usage-board/0.1.1/files/main.mjs"
+            },
+            {
+              "bytes": 427,
+              "path": "ofm-build.json",
+              "role": "metadata",
+              "sha256": "7c0b92e1b736875bfb40912e55015fb6896834e81656b0f38dd569501314aa40",
+              "artifactPath": "page-usage-board/0.1.1/files/ofm-build.json"
+            },
+            {
+              "bytes": 1720,
+              "path": "ofm-plugin.json",
+              "role": "metadata",
+              "sha256": "538da9eeca94b2a39c32cf10f3e632505477517cf5c98fe0a6aa7e6427b836f2",
+              "artifactPath": "page-usage-board/0.1.1/files/ofm-plugin.json"
+            },
+            {
+              "bytes": 1438,
+              "path": "page/index.html",
+              "role": "resource",
+              "sha256": "ea960c949fe7d97a91a353ffc5cb1c95b4bddcc234cb9a032c520ad6c161f4e8",
+              "artifactPath": "page-usage-board/0.1.1/files/page/index.html"
+            },
+            {
+              "bytes": 4929,
+              "path": "page/page.css",
+              "role": "resource",
+              "sha256": "487414d0a3e05bbc3a60517aa59f3c1d83f05fef6705e8fd5858bdce024e9306",
+              "artifactPath": "page-usage-board/0.1.1/files/page/page.css"
+            },
+            {
+              "bytes": 2514,
+              "path": "page/page.mjs",
+              "role": "resource",
+              "sha256": "fda246675c12de6cafa91e8c8b09a9a4aff74c03a3aa236cf59fed663e4533cf",
+              "artifactPath": "page-usage-board/0.1.1/files/page/page.mjs"
+            },
+            {
+              "bytes": 6809,
+              "path": "page/view.mjs",
+              "role": "resource",
+              "sha256": "079803e572d9854e3af69d94f6914e01740098226e2ca6104c9c325207337e8c",
+              "artifactPath": "page-usage-board/0.1.1/files/page/view.mjs"
+            },
+            {
+              "bytes": 3568,
+              "path": "protocol.mjs",
+              "role": "resource",
+              "sha256": "007ce544338f2bc5932e20d19cce7f785cdbc72a8914bff31362e7fdab3053fd",
+              "artifactPath": "page-usage-board/0.1.1/files/protocol.mjs"
+            },
+            {
+              "bytes": 6967,
+              "path": "rpc.mjs",
+              "role": "resource",
+              "sha256": "c1ec999f0e0adc22d5d9d26e6cec282f4770a8ba8938c4e652bfab12b6f79909",
+              "artifactPath": "page-usage-board/0.1.1/files/rpc.mjs"
+            },
+            {
+              "bytes": 3558,
+              "path": "source.json",
+              "role": "resource",
+              "sha256": "3aee818f56272a4956b41982e03f38cd02914559a0eb7dae00739a5fc40003cb",
+              "artifactPath": "page-usage-board/0.1.1/files/source.json"
+            },
+            {
+              "bytes": 18974,
+              "path": "tests/contract.test.mjs",
+              "role": "resource",
+              "sha256": "55b0ec94266eb13e8180c6d534f0e77fb5fcfcea7f8bfb0916f93bb257174e96",
+              "artifactPath": "page-usage-board/0.1.1/files/tests/contract.test.mjs"
+            },
+            {
+              "bytes": 7621,
+              "path": "tests/fixtures.json",
+              "role": "resource",
+              "sha256": "5098fd61085efebb6677176f20225c09df6f42f011b8999dd29a1c313e5d900e",
+              "artifactPath": "page-usage-board/0.1.1/files/tests/fixtures.json"
             }
           ]
         }
@@ -71289,6 +72772,218 @@
               "role": "resource",
               "sha256": "74e9e6281b27bd319411316486edb9f82b56acc240f36025ebea9fd16b62941d",
               "artifactPath": "page-window-warmup/0.1.0/files/tests/fixtures.json"
+            }
+          ]
+        },
+        {
+          "version": "0.1.1",
+          "artifactPath": "page-window-warmup/0.1.1",
+          "artifactDigest": "cc4bb56ff39c77083f996b27567062ae83f20b451d2777f50eec3809a2f600f2",
+          "artifactDescriptor": {
+            "path": "page-window-warmup/0.1.1/artifact.json",
+            "bytes": 2702,
+            "sha256": "768f21b23f8599e216147b2532217582d1a4f14886c0461cdacbcfbfb59c4eab"
+          },
+          "runtimeContentSha256": "eb440dd0735bf6d01ce2cb2405169ff54cf16c17920f2bd995bc9e56545a9b35",
+          "manifestSchemaVersion": 3,
+          "manifest": {
+            "schemaVersion": 3,
+            "providerApi": 3,
+            "id": "page-window-warmup",
+            "version": "0.1.1",
+            "kind": "page",
+            "name": "窗口预热",
+            "description": "Owner-only warmup schedule page with explicit quota-consumption consent, concrete account targets, fixed hi and 16 output tokens, revision checks and honest uncertain outcomes.",
+            "author": "OFM Extensions maintainers",
+            "license": "MIT",
+            "main": "main.mjs",
+            "files": [
+              "main.mjs",
+              "protocol.mjs",
+              "rpc.mjs",
+              "host.mjs",
+              "page/index.html",
+              "page/page.css",
+              "page/page.mjs",
+              "page/view.mjs",
+              "source.json",
+              "LICENSE",
+              "NOTICE.md"
+            ],
+            "permissions": {
+              "network": [],
+              "secrets": [],
+              "storage": false
+            },
+            "requires": [
+              "private-provider-services"
+            ],
+            "contributes": {
+              "pages": [
+                {
+                  "id": "window-warmup",
+                  "title": "窗口预热",
+                  "entry": "page/index.html",
+                  "rpcMethods": [
+                    "tasks.query",
+                    "tasks.save",
+                    "tasks.remove",
+                    "tasks.run"
+                  ],
+                  "csp": {
+                    "connectSrc": [
+                      "'none'"
+                    ],
+                    "scriptSrc": [
+                      "'self'"
+                    ]
+                  }
+                }
+              ]
+            },
+            "summary": "Owner-only warmup schedule page with explicit quota-consumption consent, concrete account targets, fixed hi and 16 output tokens, revision checks and honest uncertain outcomes.",
+            "tags": [
+              "page",
+              "owner-rpc",
+              "window-warmup"
+            ],
+            "changelog": [
+              "0.1.1 Reject explicit null RPC input instead of widening it to an empty object.",
+              "Independent API3 page; actual product integration NOT_CONNECTED."
+            ],
+            "extensions": {
+              "sourcePackage": "@magpie-community/page-window-warmup",
+              "ownerOnly": true,
+              "hostPort": "warmup",
+              "integration": "NOT_CONNECTED"
+            },
+            "optionalCapabilities": [],
+            "config": []
+          },
+          "sdk": {
+            "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
+            "contract": "ofm-provider-api/3",
+            "lockSha256": "503782bc02fd334f54d4d8a44408a4e5ecdca2aa35a1aeb0938ee53843cfb433"
+          },
+          "dependencies": {
+            "lockPath": null,
+            "lockSha256": null,
+            "nodes": [],
+            "requirements": [],
+            "lock": null
+          },
+          "license": "MIT",
+          "licenseFiles": [
+            "LICENSE"
+          ],
+          "noticeFiles": [
+            "NOTICE.md"
+          ],
+          "files": [
+            {
+              "bytes": 1084,
+              "path": "LICENSE",
+              "role": "license",
+              "sha256": "e3b9cd74de796dce48cbf86a90a77f53e416c932aaad960ce5f7d439470da7c2",
+              "artifactPath": "page-window-warmup/0.1.1/files/LICENSE"
+            },
+            {
+              "bytes": 2705,
+              "path": "NOTICE.md",
+              "role": "notice",
+              "sha256": "d14d270827b7bc0ad17d7063528fae3b0af5c512974de03e23d4a8acc23b4ccf",
+              "artifactPath": "page-window-warmup/0.1.1/files/NOTICE.md"
+            },
+            {
+              "bytes": 190,
+              "path": "host.mjs",
+              "role": "resource",
+              "sha256": "3263fd9ff422262211c780df8c1c9a08ef2f6c5fb22f18081990e50489a9b5e2",
+              "artifactPath": "page-window-warmup/0.1.1/files/host.mjs"
+            },
+            {
+              "bytes": 531,
+              "path": "main.mjs",
+              "role": "resource",
+              "sha256": "01c343517a5346ebce106edff1ea3d8d387a1d36ff52a9b4da2c720e40e8f834",
+              "artifactPath": "page-window-warmup/0.1.1/files/main.mjs"
+            },
+            {
+              "bytes": 427,
+              "path": "ofm-build.json",
+              "role": "metadata",
+              "sha256": "7c0b92e1b736875bfb40912e55015fb6896834e81656b0f38dd569501314aa40",
+              "artifactPath": "page-window-warmup/0.1.1/files/ofm-build.json"
+            },
+            {
+              "bytes": 1824,
+              "path": "ofm-plugin.json",
+              "role": "metadata",
+              "sha256": "307c23e78a6f48cc296394f79f62fe2076f0d264b9a0b6b266c0bb7a0a6f088b",
+              "artifactPath": "page-window-warmup/0.1.1/files/ofm-plugin.json"
+            },
+            {
+              "bytes": 2454,
+              "path": "page/index.html",
+              "role": "resource",
+              "sha256": "1d81025b31574ccc73bb523bf67de3f71925e8c86d479964ec26655765b6655f",
+              "artifactPath": "page-window-warmup/0.1.1/files/page/index.html"
+            },
+            {
+              "bytes": 4929,
+              "path": "page/page.css",
+              "role": "resource",
+              "sha256": "487414d0a3e05bbc3a60517aa59f3c1d83f05fef6705e8fd5858bdce024e9306",
+              "artifactPath": "page-window-warmup/0.1.1/files/page/page.css"
+            },
+            {
+              "bytes": 4604,
+              "path": "page/page.mjs",
+              "role": "resource",
+              "sha256": "e338d5ebf039ecc6e390491201594e1d67d8e1154f037649611911c7d4ac4e80",
+              "artifactPath": "page-window-warmup/0.1.1/files/page/page.mjs"
+            },
+            {
+              "bytes": 6809,
+              "path": "page/view.mjs",
+              "role": "resource",
+              "sha256": "079803e572d9854e3af69d94f6914e01740098226e2ca6104c9c325207337e8c",
+              "artifactPath": "page-window-warmup/0.1.1/files/page/view.mjs"
+            },
+            {
+              "bytes": 4652,
+              "path": "protocol.mjs",
+              "role": "resource",
+              "sha256": "bac8c5d429c9c8475f0e9704333513bb69061402c2e3c202c081ac7e548b8d52",
+              "artifactPath": "page-window-warmup/0.1.1/files/protocol.mjs"
+            },
+            {
+              "bytes": 6967,
+              "path": "rpc.mjs",
+              "role": "resource",
+              "sha256": "c1ec999f0e0adc22d5d9d26e6cec282f4770a8ba8938c4e652bfab12b6f79909",
+              "artifactPath": "page-window-warmup/0.1.1/files/rpc.mjs"
+            },
+            {
+              "bytes": 3598,
+              "path": "source.json",
+              "role": "resource",
+              "sha256": "8ed89ccc493f579973760724180ce8f32013d5c123355f5d93cb3af80cd0e22f",
+              "artifactPath": "page-window-warmup/0.1.1/files/source.json"
+            },
+            {
+              "bytes": 18974,
+              "path": "tests/contract.test.mjs",
+              "role": "resource",
+              "sha256": "55b0ec94266eb13e8180c6d534f0e77fb5fcfcea7f8bfb0916f93bb257174e96",
+              "artifactPath": "page-window-warmup/0.1.1/files/tests/contract.test.mjs"
+            },
+            {
+              "bytes": 7419,
+              "path": "tests/fixtures.json",
+              "role": "resource",
+              "sha256": "74e9e6281b27bd319411316486edb9f82b56acc240f36025ebea9fd16b62941d",
+              "artifactPath": "page-window-warmup/0.1.1/files/tests/fixtures.json"
             }
           ]
         }
@@ -74595,6 +76290,899 @@
               "role": "resource",
               "sha256": "2f3e7a1e0711a4967a38baad3fe718699157eaaffb9c026c2053efcc2cf982ec",
               "artifactPath": "providers-hub/0.1.1/files/tests/contract.test.mjs"
+            }
+          ]
+        },
+        {
+          "version": "0.1.2",
+          "artifactPath": "providers-hub/0.1.2",
+          "artifactDigest": "54f1bf728dbd954b48c9203688ea0fc5e01124d8688ad2d92f2e042070c948f2",
+          "artifactDescriptor": {
+            "path": "providers-hub/0.1.2/artifact.json",
+            "bytes": 2036,
+            "sha256": "e814c39ab3e47ebc11c647aeec5557876b26be944469a1b6efa6e738a70ddc6c"
+          },
+          "runtimeContentSha256": "3c12d29210adb9a95e5af9b0e13c128b22dc4515d76af5a62ce438f83f198e0c",
+          "manifestSchemaVersion": 3,
+          "manifest": {
+            "schemaVersion": 3,
+            "providerApi": 3,
+            "apiVersion": "3.0.0",
+            "id": "providers-hub",
+            "version": "0.1.2",
+            "kind": "provider",
+            "name": "Providers Hub",
+            "description": "Independent OFM adapters for eleven distinct upstream providers from magpie-providers-hub.",
+            "author": "OFM Extensions maintainers",
+            "license": "MIT",
+            "main": "main.mjs",
+            "files": [
+              "ofm-plugin.json",
+              "ofm-build.json",
+              "main.mjs",
+              "protocol.mjs",
+              "bytes.mjs",
+              "host.mjs",
+              "source.json",
+              "LICENSE",
+              "NOTICE.md",
+              "tests/contract.test.mjs"
+            ],
+            "permissions": {
+              "network": [
+                "https://astronstudio-api-volces-prod.xf-yun.com",
+                "https://agent.xfyun.cn",
+                "https://maas-api.cn-huabei-1.xf-yun.com",
+                "https://phoenix-gw.alibaba.com",
+                "https://lobsterai-server.youdao.com",
+                "https://i-magic-service.letsmagic.cn",
+                "https://magic-service.magicrew.ai",
+                "https://autoglm-api.autoglm.ai",
+                "https://autoglm-acceleration-api.zhipuai.cn",
+                "https://loomyad.xunfei.cn",
+                "https://proxy.monkeycode-ai.com",
+                "https://monkeycode-ai.com",
+                "https://proxy.monkeycode-ai.net",
+                "https://monkeycode-ai.net",
+                "https://api.qnaigc.com",
+                "https://api.qiniu.com"
+              ],
+              "secrets": [
+                "apiKey",
+                "accessToken",
+                "refreshToken",
+                "sessionCookie",
+                "token",
+                "organizationCode",
+                "signingSecret",
+                "accessKey",
+                "secretKey",
+                "region"
+              ],
+              "storage": false
+            },
+            "requires": [
+              "private-provider-services"
+            ],
+            "optionalCapabilities": [],
+            "provides": [],
+            "platforms": [],
+            "runtimeDependencies": [],
+            "config": [],
+            "contributes": {
+              "providers": [
+                {
+                  "id": "hub-astudio",
+                  "name": "AStudio (讯飞)",
+                  "regions": [
+                    "cn"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-astudio access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "apiKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "sessionCookie": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "accessToken": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "apiKey"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "model-config-row:POST {row.base_url}/chat/completions",
+                      "models": "https://astronstudio-api-volces-prod.xf-yun.com/api/v1/model-manager/models",
+                      "usage": "https://agent.xfyun.cn/xingchen-studio/points/balance"
+                    },
+                    "responseProtocol": "openai-chat",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-accio",
+                  "name": "Accio (阿里)",
+                  "regions": [
+                    "cn",
+                    "global"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-accio access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "accessToken": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "region": {
+                            "type": "string",
+                            "enum": [
+                              "cn",
+                              "global"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "accessToken"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://phoenix-gw.alibaba.com/api/adk/llm/generateContent?sg_k={md5(requestId)}",
+                      "models": "https://phoenix-gw.alibaba.com/api/llm/config/v2",
+                      "usage": "https://phoenix-gw.alibaba.com/api/entitlement/currentSubscription?accessToken={credential}"
+                    },
+                    "responseProtocol": "accio-gemini-sse/1",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-lobsterai",
+                  "name": "LobsterAI (有道龙虾)",
+                  "regions": [
+                    "global"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-lobsterai access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "accessToken": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "refreshToken": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "accessToken"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://lobsterai-server.youdao.com/api/proxy/v1/chat/completions",
+                      "models": "https://lobsterai-server.youdao.com/api/models/available",
+                      "usage": "https://lobsterai-server.youdao.com/api/user/profile-summary"
+                    },
+                    "responseProtocol": "openai-chat",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-magicrew",
+                  "name": "MagiCrew 国内版",
+                  "regions": [
+                    "cn"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-magicrew access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "token": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "organizationCode": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "apiKey": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "refreshToken": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://i-magic-service.letsmagic.cn/v1/chat/completions",
+                      "models": "https://i-magic-service.letsmagic.cn/api/v1/flows/models",
+                      "usage": "https://i-magic-service.letsmagic.cn/api/v1/quota/points/total"
+                    },
+                    "responseProtocol": "openai-chat",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-magicrew-intl",
+                  "name": "MagiCrew 国际版",
+                  "regions": [
+                    "global"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-magicrew-intl access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "token": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "organizationCode": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "apiKey": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "refreshToken": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "token"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://magic-service.magicrew.ai/v1/chat/completions",
+                      "models": "https://magic-service.magicrew.ai/api/v1/flows/models",
+                      "usage": "https://magic-service.magicrew.ai/api/v1/quota/points/total"
+                    },
+                    "responseProtocol": "openai-chat",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-autoclaw",
+                  "name": "AutoClaw 国际版",
+                  "regions": [
+                    "global"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-autoclaw access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "accessToken": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "refreshToken": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "accessToken"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://autoglm-api.autoglm.ai/autoclaw-proxy/proxy/autoclaw/chat/completions",
+                      "models": "https://autoglm-api.autoglm.ai/autoclaw-proxy/proxy/autoclaw-model-config",
+                      "usage": "https://autoglm-api.autoglm.ai/agent-assetmgr/api/v2/wallets?biz_app_id=autoclaw"
+                    },
+                    "responseProtocol": "openai-chat",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-autoclaw-cn",
+                  "name": "AutoClaw 国内版",
+                  "regions": [
+                    "cn"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-autoclaw-cn access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "accessToken": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "refreshToken": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "accessToken"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://autoglm-acceleration-api.zhipuai.cn/autoclaw-proxy/proxy/autoclaw/chat/completions",
+                      "models": "https://autoglm-acceleration-api.zhipuai.cn/autoclaw-proxy/proxy/autoclaw-model-config",
+                      "usage": "https://autoglm-acceleration-api.zhipuai.cn/agent-assetmgr/api/v2/wallets?biz_app_id=autoclaw"
+                    },
+                    "responseProtocol": "openai-chat",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-loomy",
+                  "name": "Loomy (讯飞)",
+                  "regions": [
+                    "cn"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-loomy access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "accessToken": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "accessToken"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://loomyad.xunfei.cn/api/v1/chat/completions",
+                      "models": "https://loomyad.xunfei.cn/api/v1/models",
+                      "usage": "https://loomyad.xunfei.cn/api/v1/points/records?pageNo=1&pageSize=1&recordType=all"
+                    },
+                    "responseProtocol": "openai-chat",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-monkeycode",
+                  "name": "MonkeyCode",
+                  "regions": [
+                    "cn"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-monkeycode access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "apiKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "signingSecret": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "sessionCookie": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "apiKey",
+                          "signingSecret"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://proxy.monkeycode-ai.com/v1/messages",
+                      "models": "static: upstream reports GET /v1/models as HTTP 405",
+                      "usage": "https://monkeycode-ai.com/api/v1/users/wallet"
+                    },
+                    "responseProtocol": "monkeycode-anthropic-sse/1",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-monkeycode-intl",
+                  "name": "MonkeyCode 国际版",
+                  "regions": [
+                    "global"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-monkeycode-intl access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "apiKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "signingSecret": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "sessionCookie": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "apiKey",
+                          "signingSecret"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://proxy.monkeycode-ai.net/v1/messages",
+                      "models": "static: upstream reports GET /v1/models as HTTP 405",
+                      "usage": "https://monkeycode-ai.net/api/v1/users/wallet"
+                    },
+                    "responseProtocol": "monkeycode-anthropic-sse/1",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                },
+                {
+                  "id": "hub-qiniu",
+                  "name": "七牛云 MaaS",
+                  "regions": [
+                    "cn"
+                  ],
+                  "plans": [],
+                  "operationKinds": [
+                    "chat"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "api-key",
+                      "label": "hub-qiniu access credentials",
+                      "kind": "api-key",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "apiKey": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "accessKey": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          },
+                          "secretKey": {
+                            "type": "string",
+                            "maxLength": 65536,
+                            "format": "password"
+                          }
+                        },
+                        "required": [
+                          "apiKey"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "resumable": false
+                    }
+                  ],
+                  "actions": [],
+                  "models": [],
+                  "requiredCapabilities": [],
+                  "optionalCapabilities": [],
+                  "evidence": {
+                    "version": "0.13.6",
+                    "source": "Static protocol review of magpie-providers-hub@0.13.6; live behavior NOT_RUN",
+                    "verifiedAt": null,
+                    "evidenceRef": "source.json"
+                  },
+                  "extensions": {
+                    "upstreamEndpoints": {
+                      "chat": "https://api.qnaigc.com/v1/chat/completions",
+                      "models": "https://api.qnaigc.com/v1/models",
+                      "usage": "https://api.qiniu.com/ai/inapi/v3/stat/new?start={RFC3339}&end={RFC3339}&g=day"
+                    },
+                    "responseProtocol": "openai-chat",
+                    "catalog": "account-scoped where upstream provides a catalog; static fallbacks are bounded",
+                    "usage": "provider-specific usage parser; amounts remain unknown unless the upstream states them",
+                    "liveBehavior": "NOT_RUN"
+                  }
+                }
+              ]
+            },
+            "summary": "Eleven separately routed providerIds with provider-specific endpoints, credentials, request preparation, catalogs, usage parsing and stream decoding. Real provider behavior remains unverified.",
+            "tags": [
+              "provider",
+              "multi-provider",
+              "astudio",
+              "accio",
+              "lobsterai",
+              "magicrew",
+              "autoclaw",
+              "loomy",
+              "monkeycode",
+              "qiniu"
+            ],
+            "changelog": [
+              "0.1.2 Add host execute streaming service, AStudio config endpoints, Accio modelCode bindings and integer usage timestamps.",
+              "0.1.1 Exposes standard models.list, models.refresh and usage.read methods that dispatch by the account provider; live upstream behavior remains NOT_RUN.",
+              "0.1.0 Adds independent OFM Provider API 3 registrations for the eleven locked providers-hub IDs; live upstream behavior remains NOT_RUN."
+            ]
+          },
+          "sdk": {
+            "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
+            "contract": "ofm-provider-api/3",
+            "lockSha256": "503782bc02fd334f54d4d8a44408a4e5ecdca2aa35a1aeb0938ee53843cfb433"
+          },
+          "dependencies": {
+            "lockPath": null,
+            "lockSha256": null,
+            "nodes": [],
+            "requirements": [],
+            "lock": null
+          },
+          "license": "MIT",
+          "licenseFiles": [
+            "LICENSE"
+          ],
+          "noticeFiles": [
+            "NOTICE.md"
+          ],
+          "files": [
+            {
+              "bytes": 1084,
+              "path": "LICENSE",
+              "role": "license",
+              "sha256": "e3b9cd74de796dce48cbf86a90a77f53e416c932aaad960ce5f7d439470da7c2",
+              "artifactPath": "providers-hub/0.1.2/files/LICENSE"
+            },
+            {
+              "bytes": 1289,
+              "path": "NOTICE.md",
+              "role": "notice",
+              "sha256": "1649e9933bcc01fef7dd9d7ca54894a525e9109352fe444e09de90f2d6913df7",
+              "artifactPath": "providers-hub/0.1.2/files/NOTICE.md"
+            },
+            {
+              "bytes": 6571,
+              "path": "bytes.mjs",
+              "role": "resource",
+              "sha256": "ff029694f8ca4ce2324faa32c27c0f6c90492735781e0665690a9fd56340f8e1",
+              "artifactPath": "providers-hub/0.1.2/files/bytes.mjs"
+            },
+            {
+              "bytes": 36158,
+              "path": "host.mjs",
+              "role": "resource",
+              "sha256": "908c38f76961d157ece49efdf7390b18ee32cbbdebb832ca5b5935b337623c21",
+              "artifactPath": "providers-hub/0.1.2/files/host.mjs"
+            },
+            {
+              "bytes": 3271,
+              "path": "main.mjs",
+              "role": "resource",
+              "sha256": "b0abac28be5ba68d7fc5dd6522ddbb4ec29a94346fdc6067ef37d628762219d0",
+              "artifactPath": "providers-hub/0.1.2/files/main.mjs"
+            },
+            {
+              "bytes": 301,
+              "path": "ofm-build.json",
+              "role": "metadata",
+              "sha256": "46131944a066f8399acad2adec87dbea8b6417ffe21cf70ecc651a2cdb13e430",
+              "artifactPath": "providers-hub/0.1.2/files/ofm-build.json"
+            },
+            {
+              "bytes": 25921,
+              "path": "ofm-plugin.json",
+              "role": "metadata",
+              "sha256": "68d3f7245d7cb4b7947a0dae6ebb9421bc04798fade402921779e1cb15e2d2f1",
+              "artifactPath": "providers-hub/0.1.2/files/ofm-plugin.json"
+            },
+            {
+              "bytes": 49409,
+              "path": "protocol.mjs",
+              "role": "resource",
+              "sha256": "1b78abad477fbf6759ee106d42aa60a4ea9279e3b49aadcdee48ecece09a63dc",
+              "artifactPath": "providers-hub/0.1.2/files/protocol.mjs"
+            },
+            {
+              "bytes": 6095,
+              "path": "source.json",
+              "role": "resource",
+              "sha256": "60eac305faf823246ea72a9f09b2423861599114f7ef0c8fdbd0cf1003a2969d",
+              "artifactPath": "providers-hub/0.1.2/files/source.json"
+            },
+            {
+              "bytes": 30604,
+              "path": "tests/contract.test.mjs",
+              "role": "resource",
+              "sha256": "18c08c8210ca7cc3f238e8895d25354c99e84528a825efb00f04a42b3ad9817e",
+              "artifactPath": "providers-hub/0.1.2/files/tests/contract.test.mjs"
             }
           ]
         }
@@ -92765,6 +95353,207 @@
               "role": "resource",
               "sha256": "f4d3312cb74118911b3ec7494b7a49fff5c9285aa061709ec8c1983dcafa7cea",
               "artifactPath": "zen-free/0.1.1/files/tests/contract.test.mjs"
+            }
+          ]
+        },
+        {
+          "version": "0.1.2",
+          "artifactPath": "zen-free/0.1.2",
+          "artifactDigest": "ca9fc648fb82fe493c3300b579cd4b1eab3b98ddaee56e941f67e92beb2d21d3",
+          "artifactDescriptor": {
+            "path": "zen-free/0.1.2/artifact.json",
+            "bytes": 2324,
+            "sha256": "eeeb7c65ac2fbd95c064ed10e7cc020ddaf803246082daa254ea59506f02cb26"
+          },
+          "runtimeContentSha256": "a8bae466e40a6e5909b1c7aa215cb6ca23805f95782db0f336aff9dd9eb3d50f",
+          "manifestSchemaVersion": 3,
+          "manifest": {
+            "schemaVersion": 3,
+            "providerApi": 3,
+            "id": "zen-free",
+            "version": "0.1.2",
+            "name": "OpenCode Zen Free",
+            "description": "Anonymous OpenCode Zen free inference using dynamic model discovery and native protocols.",
+            "author": "OFM contributors",
+            "license": "MIT",
+            "kind": "provider",
+            "main": "main.mjs",
+            "files": [
+              "LICENSE",
+              "NOTICE",
+              "host-registration.json",
+              "host.mjs",
+              "main.mjs",
+              "official-assets.mjs",
+              "ofm-build.json",
+              "ofm-plugin.json",
+              "protocol.mjs",
+              "source.json",
+              "tests/c13-magpie-parity.test.mjs",
+              "tests/contract.test.mjs"
+            ],
+            "permissions": {
+              "network": [
+                "https://opencode.ai",
+                "https://models.opencode.ai"
+              ],
+              "secrets": [
+                "publicKey"
+              ],
+              "storage": false
+            },
+            "requires": [
+              "private-provider-services"
+            ],
+            "contributes": {
+              "providers": [
+                {
+                  "id": "opencode-zen-free",
+                  "name": "OpenCode Zen Free",
+                  "operationKinds": [
+                    "chat",
+                    "responses",
+                    "messages"
+                  ],
+                  "authMethods": [
+                    {
+                      "id": "public",
+                      "label": "Enable anonymous free access",
+                      "kind": "manual",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {},
+                        "additionalProperties": false
+                      },
+                      "resumable": false,
+                      "extensions": {
+                        "keyless": true,
+                        "single": true
+                      }
+                    }
+                  ],
+                  "actions": [],
+                  "evidence": {
+                    "version": "0.1.36",
+                    "source": "npm:@magpie-community/opencode-zen-free-auth@0.1.36",
+                    "verifiedAt": null
+                  },
+                  "extensions": {
+                    "quota": "unknown",
+                    "anonymous": true
+                  }
+                }
+              ]
+            },
+            "changelog": [
+              "0.1.2 Translate reasoning_effort to reasoning.effort when routing chat to Responses."
+            ],
+            "optionalCapabilities": [],
+            "config": []
+          },
+          "sdk": {
+            "artifactDigest": "da712754907fc007ff206321b32496dafb929bc1a8eab7653f85c853e3dc81db",
+            "contract": "ofm-provider-api/3",
+            "lockSha256": "503782bc02fd334f54d4d8a44408a4e5ecdca2aa35a1aeb0938ee53843cfb433"
+          },
+          "dependencies": {
+            "lockPath": null,
+            "lockSha256": null,
+            "nodes": [],
+            "requirements": [],
+            "lock": null
+          },
+          "license": "MIT",
+          "licenseFiles": [
+            "LICENSE"
+          ],
+          "noticeFiles": [
+            "NOTICE"
+          ],
+          "files": [
+            {
+              "bytes": 1100,
+              "path": "LICENSE",
+              "role": "license",
+              "sha256": "defc18231c592ba07bcf7a49cc3ed5fc319c75174617f78fa39ead9622a56979",
+              "artifactPath": "zen-free/0.1.2/files/LICENSE"
+            },
+            {
+              "bytes": 743,
+              "path": "NOTICE",
+              "role": "notice",
+              "sha256": "d2481f5929b40087d00a79978d61cd5be70e91f44dc3be5d5315b13d0c42d390",
+              "artifactPath": "zen-free/0.1.2/files/NOTICE"
+            },
+            {
+              "bytes": 412,
+              "path": "host-registration.json",
+              "role": "resource",
+              "sha256": "fb9adbb22413bada4dd48d454a2fe33d2070748284dc34829f2f9bbbeb8b5e7d",
+              "artifactPath": "zen-free/0.1.2/files/host-registration.json"
+            },
+            {
+              "bytes": 9535,
+              "path": "host.mjs",
+              "role": "resource",
+              "sha256": "95772f3f504c2b2c35bfae48e207e26f7907e0efd0ca49774e214edd558998e7",
+              "artifactPath": "zen-free/0.1.2/files/host.mjs"
+            },
+            {
+              "bytes": 780,
+              "path": "main.mjs",
+              "role": "resource",
+              "sha256": "bfb2f8c0e29ff9c0d645efe298b27517c668feddb2ddb3abbcc5470b56341903",
+              "artifactPath": "zen-free/0.1.2/files/main.mjs"
+            },
+            {
+              "bytes": 18241,
+              "path": "official-assets.mjs",
+              "role": "resource",
+              "sha256": "91adbebee6d56042a0b3f85597d23da5415572424dd7412b7574e4b46f9896fa",
+              "artifactPath": "zen-free/0.1.2/files/official-assets.mjs"
+            },
+            {
+              "bytes": 391,
+              "path": "ofm-build.json",
+              "role": "metadata",
+              "sha256": "ad4b90f68db1289a3de25220eb8c9ec62cdc2f9b59c2c48214c69bd710172fd9",
+              "artifactPath": "zen-free/0.1.2/files/ofm-build.json"
+            },
+            {
+              "bytes": 1933,
+              "path": "ofm-plugin.json",
+              "role": "metadata",
+              "sha256": "b14c9c42b40e9353373c5605bd7a65a28392c376598713f2d8789a379d1b8167",
+              "artifactPath": "zen-free/0.1.2/files/ofm-plugin.json"
+            },
+            {
+              "bytes": 23879,
+              "path": "protocol.mjs",
+              "role": "resource",
+              "sha256": "09287e43b3891452bc96579ac72b45a7d5c5626095041ac00e096fe91ff26b72",
+              "artifactPath": "zen-free/0.1.2/files/protocol.mjs"
+            },
+            {
+              "bytes": 1027,
+              "path": "source.json",
+              "role": "resource",
+              "sha256": "85d6ab468dd894e63b09f9503cd46b155d43607edb132cb1e98af5799a7938b0",
+              "artifactPath": "zen-free/0.1.2/files/source.json"
+            },
+            {
+              "bytes": 25893,
+              "path": "tests/c13-magpie-parity.test.mjs",
+              "role": "resource",
+              "sha256": "1e495e921820b6548b3e0420d98f88f279593fa0718cb89e25b9754415623f96",
+              "artifactPath": "zen-free/0.1.2/files/tests/c13-magpie-parity.test.mjs"
+            },
+            {
+              "bytes": 10979,
+              "path": "tests/contract.test.mjs",
+              "role": "resource",
+              "sha256": "1d96130e968c881da7cd47268f6165a2fd531c31065857c1c14e1b3e40902707",
+              "artifactPath": "zen-free/0.1.2/files/tests/contract.test.mjs"
             }
           ]
         }
