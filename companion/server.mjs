@@ -37,8 +37,9 @@ export function createCompanion({ token, providers = [], load = loadProvider, ..
       const deadline = setTimeout(() => { abort(); if (!response.headersSent) send(504, { error: { message: '本地增强超时，保留原始请求' } }) }, 1600)
       try {
         const payload = await readBody(request)
+        const authorizedProject = value => typeof value === 'string' && config.projects && typeof config.projects === 'object' && Object.hasOwn(config.projects, value) && Boolean(config.projects[value])
         if (operationPath === '/archive/read') {
-          if (!archive || !config.projects?.[payload.project] || typeof payload.session !== 'string' || !payload.session) throw new Error('尚未配置归档或授权项目/会话')
+          if (!archive || !authorizedProject(payload.project) || typeof payload.session !== 'string' || !payload.session) throw new Error('尚未配置归档或授权项目/会话')
           return send(200, { text: await archive.read(JSON.stringify([payload.project, payload.session]), payload.id) })
         }
         const name = operationPath.slice('/enhancements/'.length)
@@ -47,7 +48,7 @@ export function createCompanion({ token, providers = [], load = loadProvider, ..
         else if (name === 'compression') body = await services.compress(payload, controller.signal)
         else if (name === 'history') body = await services.recall(payload, controller.signal)
         else if (name === 'fold' && archive) {
-          if (!config.projects?.[payload.project]) throw new Error('未授权项目')
+          if (!authorizedProject(payload.project)) throw new Error('未授权项目')
           if (typeof payload.meta?.sessionId !== 'string' || !payload.meta.sessionId) throw new Error('缺少会话标识')
           body = await archive.fold(payload.body, payload.meta, JSON.stringify([payload.project, payload.meta.sessionId]))
         } else return send(404, { error: { message: '未知增强服务' } })

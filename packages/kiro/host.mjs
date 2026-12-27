@@ -71,7 +71,11 @@ export function createKiroHostServices({ authPorts = {}, configuration = {}, clo
     open(input.signal)
     const id = input.method?.id, values = input.input ?? {}
     if (!descriptor.authMethods.some(method => method.id === id)) fail('KIRO_AUTH_METHOD')
-    if (id === 'session-json') return imported(required(values.session), input.signal)
+    if (id === 'session-json') {
+      const session = values.session
+      if (typeof session !== 'string' || !session.trim() || session.length > 262144 || session.includes('\u0000')) fail('KIRO_INVALID_AUTH_INPUT')
+      return imported(session, input.signal)
+    }
     if (id === 'selected-import') { if (!/^[A-Za-z0-9_-]{1,128}$/.test(values.selection ?? '') || typeof authPorts.desktopImport?.readSelected !== 'function') fail('KIRO_EXPLICIT_IMPORT_SELECTION_REQUIRED'); return imported(await authPorts.desktopImport.readSelected({ selection: values.selection, maximumBytes: 262144, signal: input.signal }), input.signal) }
     if (id === 'api-key') return finish(stored({ secrets: { method: 'apikey', accessToken: required(values.apiKey), region: apiRegion(values.region ?? 'us-east-1'), loginProvider: 'API key' } }), input.signal)
     if (typeof authPorts.prepareLoopback !== 'function' || typeof authPorts.authorizeLoopback !== 'function') fail('KIRO_BROWSER_CALLBACK_PORT_REQUIRED')

@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "providerApi": 3,
   "id": "page-window-warmup",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "kind": "page",
   "name": "窗口预热",
   "description": "Owner-only warmup schedule page with explicit quota-consumption consent, concrete account targets, fixed hi and 16 output tokens, revision checks and honest uncertain outcomes.",
@@ -60,6 +60,7 @@
     "window-warmup"
   ],
   "changelog": [
+    "0.1.1 Reject explicit null RPC input instead of widening it to an empty object.",
     "Independent API3 page; actual product integration NOT_CONNECTED."
   ],
   "extensions": {

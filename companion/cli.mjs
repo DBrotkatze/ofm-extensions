@@ -10,7 +10,7 @@ if (!file || !['login','models','usage','search','unfold'].includes(command)) {
 const { config, resolved } = await readConfig(file)
 if (command === 'unfold') {
   const [project, session, id] = args
-  if (!config.projects?.[project] || !session || !id) throw new Error('需要授权项目、会话和归档 ID')
+  if (typeof project !== 'string' || !config.projects || !Object.hasOwn(config.projects, project) || !config.projects[project] || !session || !id) throw new Error('需要授权项目、会话和归档 ID')
   console.log(await createArchive(resolved.dataDir).read(JSON.stringify([project, session]), id))
 } else if (command === 'search') {
   const query = args.join(' ')

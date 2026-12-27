@@ -1,7 +1,7 @@
 import { digestHex } from './bytes.mjs'
 
 export const PACKAGE_ID = 'providers-hub'
-export const VERSION = '0.1.1'
+export const VERSION = '0.1.2'
 export const UPSTREAM_VERSION = '0.13.6'
 export const API_CONTRACT = 'ofm-provider-api/3'
 export const PROVIDER_IDS = Object.freeze([
@@ -26,9 +26,11 @@ const numberOrNull = value => {
   return Number.isFinite(number) && number >= 0 ? number : null
 }
 const timestampOrNull = value => {
+  if (Number.isFinite(value)) return Math.floor(value)
   if (typeof value !== 'string' || value.trim() === '') return null
+  if (/^\d+$/.test(value.trim())) return Number(value.trim())
   const parsed = Date.parse(value)
-  return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null
+  return Number.isFinite(parsed) ? Math.floor(parsed) : null
 }
 
 const AUTH_INPUTS = Object.freeze({
@@ -189,20 +191,20 @@ const fallbackRows = {
     ['spark-x', '讯飞星火 X', null, null, false],
   ],
   'hub-accio': [
-    ['qwen-3-8-27b', 'Qwen 3.8 27B', 512000, 128000, true],
-    ['qwen-3-8-flash', 'Qwen 3.8 Flash', 1000000, 1000000, true],
-    ['glm-5-3-flash', 'GLM 5.3 Flash', 1000000, 1000000, true],
-    ['deepseek-v4-1-flash', 'DeepSeek V4.1 Flash', 1000000, 1000000, true],
-    ['minimax-m3', 'MiniMax M3', 1000000, 1000000, true],
-    ['standard', 'Standard', 1000000, 1000000, true],
-    ['qwen-3-5-a3b', 'Qwen 3.5 A3B', 256000, 256000, false],
-    ['kimi-k2-6', 'Kimi K2.6', 256000, 256000, true],
-    ['glm-5-3', 'GLM-5.3', 1000000, 1000000, false],
-    ['glm-5-2', 'GLM 5.2', 1000000, 1000000, false],
-    ['deepseek-v4-pro', 'DeepSeek V4 Pro', 1000000, 1000000, false],
-    ['qwen-3-8-max', 'Qwen 3.8 Max', 1000000, 1000000, true],
-    ['professional', 'Professional', 1000000, 1000000, true],
-    ['ultimate', 'Ultimate', 1000000, 1000000, true],
+    ['qwen-3-8-27b', 'Qwen 3.8 27B', 512000, 128000, true, '1Drift-N8kP2Q7wR5mX'],
+    ['qwen-3-8-flash', 'Qwen 3.8 Flash', 1000000, 1000000, true, '1Drift-F8hS3mK7pL2n'],
+    ['glm-5-3-flash', 'GLM 5.3 Flash', 1000000, 1000000, true, '1Chronos-F53X9nQ3rT8w'],
+    ['deepseek-v4-1-flash', 'DeepSeek V4.1 Flash', 1000000, 1000000, true, '1Nova-Q3xM8vJ1rH6z'],
+    ['minimax-m3', 'MiniMax M3', 1000000, 1000000, true, '1Zenith-M27hS2SR5xQ2p'],
+    ['standard', 'Standard', 1000000, 1000000, true, '1Nexus-R3wF8qJ5vB6h'],
+    ['qwen-3-5-a3b', 'Qwen 3.5 A3B', 256000, 256000, false, '1Drift-A3bM5nK8pQ2w'],
+    ['kimi-k2-6', 'Kimi K2.6', 256000, 256000, true, '1Synapse-G5aJ8wL1dV4s'],
+    ['glm-5-3', 'GLM-5.3', 1000000, 1000000, false, '1Chronos-L53W8nP2qR6m'],
+    ['glm-5-2', 'GLM 5.2', 1000000, 1000000, false, '1Chronos-G5p2V9sA2mK7'],
+    ['deepseek-v4-pro', 'DeepSeek V4 Pro', 1000000, 1000000, false, '1Nova-bW7yT4kL9pN2'],
+    ['qwen-3-8-max', 'Qwen 3.8 Max', 1000000, 1000000, true, '1Drift-T3TB6WS9a23w'],
+    ['professional', 'Professional', 1000000, 1000000, true, '1Orbit-I9eY4tK8bW1f'],
+    ['ultimate', 'Ultimate', 1000000, 1000000, true, '1Orbit-Q7hN3xR6cP2m'],
   ],
   'hub-lobsterai': [
     ['deepseek-flash', 'DeepSeek V4.1 Flash', 1000000, 8192, true],
@@ -527,7 +529,7 @@ function prepareAccio(request, modelId, messages, call) {
   const signature = digestHex('md5', request.requestId)
   return { url: `${staticChatUrl('hub-accio')}?sg_k=${signature}`, body, headers: { accept: 'text/event-stream', 'content-type': 'application/json', utdid: call.deviceId, version: '0.34.4', appKey: 'OneChat' }, transport: 'sse', responseProtocol: 'accio-gemini-sse/1' }
 }
-function prepareMonkeycode(request, modelId, messages) {
+function prepareMonkeycode(request, modelId, messages, providerId) {
   const { system, messages: anthropicMessages } = toMonkeyMessages(messages)
   const max = Number(request.input.max_tokens)
   const maxTokens = Number.isSafeInteger(max) && max > 0 ? Math.min(max, 1048576) : 4096
@@ -543,7 +545,7 @@ function prepareMonkeycode(request, modelId, messages) {
     const effort = request.input.reasoning_effort
     body.thinking = effort === 'none' ? { type: 'disabled' } : { type: 'enabled', budget_tokens: Math.min(Math.max(1024, effort === 'low' ? 2048 : effort === 'medium' ? 4096 : 8192), maxTokens - 1) }
   }
-  return { url: staticChatUrl(request.providerId), body, headers: { accept: 'text/event-stream', 'content-type': 'application/json', 'anthropic-version': '2023-06-01' }, transport: 'sse', responseProtocol: 'monkeycode-anthropic-sse/1' }
+  return { url: staticChatUrl(providerId), body, headers: { accept: 'text/event-stream', 'content-type': 'application/json', 'anthropic-version': '2023-06-01' }, transport: 'sse', responseProtocol: 'monkeycode-anthropic-sse/1' }
 }
 function prepareAutoClaw(request, modelId, messages, providerId, call) {
   const timestamp = Number.isSafeInteger(call?.timestampSeconds) && call.timestampSeconds > 0 ? String(call.timestampSeconds) : null
@@ -595,7 +597,7 @@ export function prepareRequest(providerId, request, call = {}) {
   } else if (providerId === 'hub-autoclaw' || providerId === 'hub-autoclaw-cn') {
     prepared = prepareAutoClaw(request, normalizedModel, messages, providerId, call)
   } else if (providerId === 'hub-monkeycode' || providerId === 'hub-monkeycode-intl') {
-    prepared = prepareMonkeycode(request, normalizedModel, messages)
+    prepared = prepareMonkeycode(request, normalizedModel, messages, providerId)
   } else {
     const body = clone(input)
     body.model = normalizedModel
@@ -632,7 +634,7 @@ const makeWindow = (id, unit, used = null, limit = null, remaining = null, reset
 function baseSnapshot(providerId, accountRef, fetchedAt) {
   const ref = clone(accountRef)
   accountKey(ref, providerId)
-  const at = Number.isFinite(fetchedAt) ? new Date(fetchedAt).toISOString() : null
+  const at = Number.isFinite(fetchedAt) ? Math.floor(fetchedAt) : null
   return { accountRef: ref, fetchedAt: at, state: 'unknown', windows: [], plan: null, credits: null, calls: null }
 }
 function setState(snapshot) {

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { assertContract, assessManifestAdmission } from '../../../sdk/index.mjs'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const identity = { contract: 'ofm-native-mechanism/1', packageId: 'middleware-hooks-mail-watch', version: '0.1.0' }
+const identity = { contract: 'ofm-native-mechanism/1', packageId: 'middleware-hooks-mail-watch', version: '0.1.1' }
 const accountRef = { packageId: 'fixture', providerId: 'fixture', accountId: 'a1' }
 const context = extra => ({ hostDerived: true, phase: 'request', sessionId: 's1', requestId: 'r1', protocol: 'chat', accountRef, ...extra })
 const event = (type, payload = {}, extra = {}) => ({ type, sessionId: 's1', turnId: 'r1', accountRef, payload, ...extra })
@@ -128,6 +128,7 @@ test('hourly cap has an exact sliding boundary independent from per-kind cooldow
  const first = p.selectAlerts({ errors }, options, undefined, 1000); assert.equal(first.alerts.length, 2)
  assert.equal(p.selectAlerts({ errors: [{ ...failure, provider: 'p3' }] }, options, first.state, 3599999).alerts.length, 0)
  assert.equal(p.selectAlerts({ errors: [{ ...failure, provider: 'p3' }] }, options, first.state, 3601000).alerts.length, 1)
+ assert.equal(p.selectAlerts({ errors: [{ ...failure, provider: 'p2' }] }, options, first.state, 3601000).alerts.length, 1, 'an alert suppressed by the hourly cap must not start its per-kind cooldown')
 })
 test('templates replace known variables only and block header injection', async () => {
  const p = await api(), msg = p.renderMail({ ...failure, kind: 'error' }, p.normalizeOptions({ ...options, subject: '[OFM] {{kind}} {{provider}}', body: '{{detail}} {{missing}}' }), 0)

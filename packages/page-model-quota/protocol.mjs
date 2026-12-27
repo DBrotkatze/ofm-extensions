@@ -1,6 +1,6 @@
 import { createGuard } from './rpc.mjs'
 export const G = createGuard('MODEL_QUOTA')
-export const PACKAGE_ID = 'page-model-quota', VERSION = '0.1.0', PORT = 'quotaReadModel'
+export const PACKAGE_ID = 'page-model-quota', VERSION = '0.1.1', PORT = 'quotaReadModel'
 export const PAGE = { id: 'model-quota', title: '模型剩余额度', entry: 'page/index.html', rpcMethods: ['quota.query'], csp: { connectSrc: ["'none'"], scriptSrc: ["'self'"] } }
 export const MUTATIONS = []
 export function prepareRequest(method, input = {}, context = {}) {

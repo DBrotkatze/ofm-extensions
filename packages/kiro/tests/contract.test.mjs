@@ -28,7 +28,7 @@ test('manifest and worker descriptors validate; worker imports remain sandbox lo
     const modules = new Map(), context = createContext({ structuredClone, URL })
     async function load(url) { if (modules.has(url.href)) return modules.get(url.href); const module = new SourceTextModule(fs.readFileSync(url, 'utf8'), { identifier: url.href, context }); modules.set(url.href, module); await module.link(specifier => { assert.ok(specifier.startsWith('./')); return load(new URL(specifier, url)) }); return module }
     const module = await load(new URL(manifest.main, root)); await module.evaluate()
-    const plugin = await module.namespace.createPlugin({ packageId: 'kiro', version: '0.1.1', contract: 'ofm-native-mechanism/1' })
+    const plugin = await module.namespace.createPlugin({ packageId: 'kiro', version: '0.1.2', contract: 'ofm-native-mechanism/1' })
     assertContract('DescribeResult', JSON.parse(JSON.stringify(plugin.providers.kiro.describe()))); assert.equal(descriptor.authMethods.length, 6)
   `
   const result = spawnSync(process.execPath, ['--experimental-vm-modules', '--input-type=module', '-e', script], { encoding: 'utf8', timeout: 15000, windowsHide: true })
@@ -87,6 +87,15 @@ test('explicit import rotates refresh token; no import may choose an arbitrary l
   assert.equal(selections, 0)
   const answer = await host.adapter.begin({ method: { id: 'selected-import' }, input: { selection: 'selection-1' } })
   assert.equal(answer.credential.secrets.refreshToken, 'rotated-refresh'); assert.equal(answer.credential.expiresAt, 3601000); assert.equal(answer.region, 'us-east-1')
+})
+test('session-json accepts formatted multi-line JSON and rejects empty or NUL input', async t => {
+  const host = createKiroHostServices({ clock: () => 1000, authPorts: { async bootstrapJson(plan) { if (plan.endpointId.endsWith('.refresh')) return { accessToken: 'multi-access', refreshToken: 'multi-rotated', expiresIn: 3600 }; if (plan.endpointId.endsWith('.profiles')) return { profiles: [] }; return { userInfo: { email: 'multi@example.invalid' } } } } }); t.after(() => host.close())
+  const payload = JSON.stringify({ provider: 'Google', refreshToken: 'multi-refresh', profileArn: 'arn:aws:codewhisperer:us-east-1:123456789012:profile/test' }, null, 2)
+  const result = await host.adapter.begin({ method: { id: 'session-json' }, input: { session: payload } })
+  assert.equal(result.state, 'completed')
+  assert.equal(result.credential.secrets.refreshToken, 'multi-rotated')
+  await assert.rejects(host.adapter.begin({ method: { id: 'session-json' }, input: { session: '  ' } }), { code: 'KIRO_INVALID_AUTH_INPUT' })
+  await assert.rejects(host.adapter.begin({ method: { id: 'session-json' }, input: { session: '{"refreshToken":"a\u0000b"}' } }), { code: 'KIRO_INVALID_AUTH_INPUT' })
 })
 test('AWS PKCE registers exact callback before navigation and rejects altered state', async t => {
   let prepared, authorize, exchanged

@@ -11,7 +11,7 @@ import * as protocol from '../protocol.mjs'
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'ofm-plugin.json'), 'utf8'))
 const ids = ['hub-astudio', 'hub-accio', 'hub-lobsterai', 'hub-magicrew', 'hub-magicrew-intl', 'hub-autoclaw', 'hub-autoclaw-cn', 'hub-loomy', 'hub-monkeycode', 'hub-monkeycode-intl', 'hub-qiniu']
-const identity = { packageId: 'providers-hub', version: '0.1.1', contract: 'ofm-provider-api/3' }
+const identity = { packageId: 'providers-hub', version: '0.1.2', contract: 'ofm-provider-api/3' }
 const account = providerId => ({ packageId: 'providers-hub', providerId, accountId: 'account-a' })
 const credentialRef = { id: 'vault-fixture', revision: 1 }
 const context = providerId => ({ ...identity, providerId, accountRef: account(providerId), credentialRef, now: 1795867200000,
@@ -82,7 +82,7 @@ const urls = {
 }
 const bindings = {
   'hub-astudio': [{ target: 'header', name: 'authorization', secret: 'apiKey', prefix: 'Bearer ' }],
-  'hub-accio': [{ target: 'body', name: 'token', secret: 'accessToken' }],
+  'hub-accio': [{ target: 'body', name: 'token', path: ['token'], secret: 'accessToken' }],
   'hub-lobsterai': [{ target: 'header', name: 'authorization', secret: 'accessToken', prefix: 'Bearer ' }],
   'hub-magicrew': [{ target: 'header', name: 'authorization', secret: 'apiKey', prefix: 'Bearer ' }, { target: 'header', name: 'organization-code', secret: 'organizationCode' }],
   'hub-magicrew-intl': [{ target: 'header', name: 'authorization', secret: 'apiKey', prefix: 'Bearer ' }, { target: 'header', name: 'organization-code', secret: 'organizationCode' }],
@@ -122,7 +122,7 @@ for (const id of ids) {
     assert.equal(plan.body.model, id === 'hub-accio' ? '1Drift-fixture-model' : 'fixture-model')
     if (id === 'hub-accio') assert.equal(plan.body.properties.normalized_response, 'true')
     assert.deepEqual(CREDENTIAL_BINDINGS[id].chat, bindings[id])
-    assert.deepEqual(REQUEST_PROFILES[`${id}.chat`].credentialBindings, bindings[id])
+    assert.deepEqual(REQUEST_PROFILES[`${id}.chat`].credentialBindings, id === 'hub-astudio' ? [] : bindings[id])
     if (id === 'hub-lobsterai') {
       assert.equal(REQUEST_PROFILES[`${id}.chat`].staticHeaders['X-LobsterAI-Client-Capabilities'], 'chat,vision,tools')
       assert.equal(REQUEST_PROFILES[`${id}.models`].staticHeaders['X-LobsterAI-Client-Version'], '2026.9.4')
@@ -146,6 +146,8 @@ for (const id of ids) {
     }
     assert.throws(() => protocol.prepareRequest(id, { ...request(id), providerId: 'other' }, context(id)), code('HUB_PROVIDER_MISMATCH'))
     assert.throws(() => protocol.prepareRequest(id, request(id), { ...context(id), providerId: 'other' }), code('HUB_PROVIDER_MISMATCH'))
+    const { providerId: _topLevelProviderId, ...envelopeOnly } = request(id)
+    assert.equal(protocol.prepareRequest(id, envelopeOnly, context(id)).method, 'POST')
   })
 }
 
@@ -288,7 +290,7 @@ test('host requires explicit ports, authenticates only declared secrets, and clo
   assert.throws(() => createProvidersHubHostServices({ requestJson() {} }), code('HUB_PRIVATE_CREDENTIAL_PORT_REQUIRED'))
   assert.equal(REQUEST_PROFILES['hub-astudio.chat'].originPattern, 'https://*.xf-yun.com')
   const host = createProvidersHubHostServices(ports())
-  const authContext = { ...context('hub-monkeycode'), method: { id: 'api-key' }, transactionId: 'auth-fixture', nonce: 'fixture-nonce-0123456789', input: { apiKey: 'fixture-key' }, version: '0.1.1' }
+  const authContext = { ...context('hub-monkeycode'), method: { id: 'api-key' }, transactionId: 'auth-fixture', nonce: 'fixture-nonce-0123456789', input: { apiKey: 'fixture-key' }, version: '0.1.2' }
   await assert.rejects(host.adapter.begin(authContext), code('HUB_CREDENTIAL_INVALID'))
   const credential = await host.adapter.begin({ ...authContext, input: { apiKey: 'fixture-key', signingSecret: 'fixture-secret' } })
   assert.equal(credential.state, 'completed')

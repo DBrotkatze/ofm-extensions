@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "providerApi": 3,
   "id": "zen-free",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "name": "OpenCode Zen Free",
   "description": "Anonymous OpenCode Zen free inference using dynamic model discovery and native protocols.",
   "author": "OFM contributors",
@@ -75,5 +75,8 @@
         }
       }
     ]
-  }
+  },
+  "changelog": [
+    "0.1.2 Translate reasoning_effort to reasoning.effort when routing chat to Responses."
+  ]
 }
